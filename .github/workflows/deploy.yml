@@ -69,6 +69,6 @@ jobs:
             $SSL_OPTIONS
             open -u \"$FTP_USERNAME\",\"$FTP_PASSWORD\" -p 21 \"ftp://$FTP_SERVER\";
             cd \"$FTP_SERVER_DIR\";
-            mirror -R --delete --verbose=1 ./dist/ ./;
+            mirror -R --delete --parallel=4 --verbose=1 ./dist/ ./;
             put -O . ./dist/.htaccess;
           "
