@@ -1,0 +1,45 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ExerciseCatalog from '../../components/ExerciseCatalog';
+
+const exercises = (await getCollection('exercises'))
+  .sort((a, b) => a.data.name.localeCompare(b.data.name, 'ru'))
+  .map((entry) => ({
+    slug: entry.id,
+    name: entry.data.name,
+    aliases: entry.data.aliases,
+    muscleGroup: entry.data.muscleGroup,
+    equipment: entry.data.equipment,
+    level: entry.data.level,
+    places: entry.data.places,
+    pattern: entry.data.pattern,
+    summary: entry.data.summary,
+  }));
+---
+
+<BaseLayout
+  title="Упражнения"
+  description="Библиотека упражнений для зала и дома: техника по шагам, подсказки, типичные ошибки, безопасность и анимации движений."
+>
+  <div class="page-intro">
+    <div class="container">
+      <p class="eyebrow eyebrow--red">Техника</p>
+      <h1>Упражнения</h1>
+      <p class="page-intro__lead">
+        Каждое упражнение — с шагами, подсказками, ошибками и мерами безопасности. Фильтруйте по
+        группе мышц, инвентарю, месту и уровню. Ключевые движения показаны в собственной SVG-анимации.
+      </p>
+    </div>
+  </div>
+
+  <div class="page-body">
+    <div class="container">
+      {exercises.length > 0 ? (
+        <ExerciseCatalog exercises={exercises} client:load />
+      ) : (
+        <div class="empty-state">Библиотека упражнений наполняется. Загляните чуть позже.</div>
+      )}
+    </div>
+  </div>
+</BaseLayout>

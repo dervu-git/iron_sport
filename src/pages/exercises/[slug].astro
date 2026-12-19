@@ -1,0 +1,286 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import Icon from '../../components/Icon.astro';
+import VideoFacade from '../../components/VideoFacade.astro';
+import ExerciseAnimation from '../../components/ExerciseAnimation';
+import { MEDIA } from '../../data/media-map';
+import {
+  EQUIPMENT_LABELS,
+  LEVEL_LABELS,
+  MUSCLE_GROUPS,
+  PLACE_LABELS,
+  articleUrl,
+  CATEGORY_META,
+} from '../../data/taxonomy';
+
+export async function getStaticPaths() {
+  const exercises = await getCollection('exercises');
+  return exercises.map((entry) => ({ params: { slug: entry.id }, props: { entry } }));
+}
+
+const { entry } = Astro.props;
+const data = entry.data;
+const media = MEDIA[entry.id] ?? {};
+const animation = media.animation;
+const video = media.video;
+const hasAnim = Boolean(animation);
+const hasVideo = Boolean(video);
+const defaultTab: 'video' | 'anim' | null = hasVideo ? 'video' : hasAnim ? 'anim' : null;
+
+const allExercises = await getCollection('exercises');
+const alternatives = data.alternatives
+  .map((slug) => allExercises.find((item) => item.id === slug))
+  .filter((item): item is NonNullable<typeof item> => Boolean(item));
+
+const allArticles = await getCollection('articles');
+const relatedArticles = allArticles.filter((article) => article.data.relatedExercises.includes(entry.id)).slice(0, 4);
+
+const levelLabel = LEVEL_LABELS[data.level];
+---
+
+<BaseLayout title={data.name} description={data.summary} type="article">
+  <div class="container">
+    <Breadcrumbs items={[{ label: 'Упражнения', href: '/exercises/' }, { label: MUSCLE_GROUPS[data.muscleGroup] }]} />
+  </div>
+
+  <header class="exercise-hero">
+    <div class="container">
+      <div class="exercise-hero__grid">
+        <div>
+          <p class="eyebrow eyebrow--red">{MUSCLE_GROUPS[data.muscleGroup]} · {EQUIPMENT_LABELS[data.equipment]}</p>
+          <h1>{data.name}</h1>
+          <p class="exercise-hero__summary">{data.summary}</p>
+          <div class="chip-row">
+            <span class="chip chip--red">{levelLabel}</span>
+            {data.places.map((place) => <span class="chip">{PLACE_LABELS[place]}</span>)}
+            {data.aliases.map((alias) => <span class="chip" style="text-transform: none">{alias}</span>)}
+          </div>
+        </div>
+
+        <dl class="spec-list">
+          <div>
+            <dt>Основные мышцы</dt>
+            <dd>{MUSCLE_GROUPS[data.muscleGroup]}</dd>
+          </div>
+          <div>
+            <dt>Вторичные</dt>
+            <dd>{data.secondaryMuscles.length ? data.secondaryMuscles.join(', ') : '—'}</dd>
+          </div>
+          <div>
+            <dt>Инвентарь</dt>
+            <dd>{EQUIPMENT_LABELS[data.equipment]}</dd>
+          </div>
+          <div>
+            <dt>Уровень</dt>
+            <dd>{levelLabel}</dd>
+          </div>
+          <div>
+            <dt>Место</dt>
+            <dd>{data.places.map((place) => PLACE_LABELS[place]).join(' / ')}</dd>
+          </div>
+        </dl>
+      </div>
+    </div>
+  </header>
+
+  <div class="page-body">
+    <div class="container">
+      <div class="exercise-layout">
+        <aside class="exercise-media">
+          {
+            defaultTab ? (
+              <div class="media-tabs" data-media-tabs data-default={defaultTab}>
+                <div class="media-tabs__nav" role="tablist" aria-label="Медиа упражнения">
+                  {hasVideo && (
+                    <button
+                      type="button"
+                      role="tab"
+                      id="media-tab-video"
+                      aria-controls="media-panel-video"
+                      aria-selected={defaultTab === 'video' ? 'true' : 'false'}
+                      tabindex={defaultTab === 'video' ? 0 : -1}
+                      data-media-tab="video"
+                      class:list={['media-tabs__btn', { 'is-active': defaultTab === 'video' }]}
+                    >
+                      <Icon name="youtube" size={15} /> Видео
+                    </button>
+                  )}
+                  {hasAnim && (
+                    <button
+                      type="button"
+                      role="tab"
+                      id="media-tab-anim"
+                      aria-controls="media-panel-anim"
+                      aria-selected={defaultTab === 'anim' ? 'true' : 'false'}
+                      tabindex={defaultTab === 'anim' ? 0 : -1}
+                      data-media-tab="anim"
+                      class:list={['media-tabs__btn', { 'is-active': defaultTab === 'anim' }]}
+                    >
+                      <Icon name="bolt" size={14} /> Схема движения
+                    </button>
+                  )}
+                </div>
+
+                {hasVideo && video && (
+                  <div role="tabpanel" id="media-panel-video" aria-labelledby="media-tab-video" data-media-panel="video" hidden={defaultTab !== 'video'}>
+                    <VideoFacade youtubeId={video.youtubeId} title={video.title} channel={video.channel} url={video.url} />
+                  </div>
+                )}
+
+                {hasAnim && (
+                  <div role="tabpanel" id="media-panel-anim" aria-labelledby="media-tab-anim" data-media-panel="anim" hidden={defaultTab !== 'anim'}>
+                    <div class="exercise-media__frame exercise-media__frame--anim">
+                      <ExerciseAnimation animationId={entry.id} idPrefix={`live-${entry.id}`} client:idle />
+                    </div>
+                  </div>
+                )}
+              </div>
+            ) : (
+              <div class="exercise-media__frame">
+                <div class="exercise-media__placeholder">
+                  <Icon name="dumbbell" size={34} />
+                  <p>Медиа для этого упражнения ещё не добавлены. Изучите технику по шагам ниже.</p>
+                </div>
+              </div>
+            )
+          }
+
+          {
+            defaultTab && (
+              <p class="exercise-media__note">
+                <Icon name="info" size={14} />
+                {hasVideo && hasAnim
+                  ? 'Видео открывается с youtube-nocookie.com только после нажатия. Схема движения — авторская иллюстрация ключевых фаз; сверяйте её с текстом техники и специалистом, если есть ограничения по здоровью.'
+                  : hasVideo
+                    ? 'Ролик стороннего автора подключается с youtube-nocookie.com только после нажатия и не загружается заранее. Он дополняет, но не заменяет описание техники ниже.'
+                    : 'Схема показывает ключевые фазы движения. Это не видео реального выполнения — сверяйте технику с тренером или врачом, если есть ограничения по здоровью.'}
+              </p>
+            )
+          }
+
+          {data.sources.length > 0 && (
+            <div class="aside-card" style="margin-top: 16px">
+              <p class="aside-card__title" style="color: var(--blue)">Опора</p>
+              <ul class="mini-sources">
+                {data.sources.map((source) => (
+                  <li>
+                    <a href={source.url} target="_blank" rel="noopener noreferrer nofollow">{source.title}</a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+        </aside>
+
+        <div class="exercise-content">
+          <section class="exercise-block" aria-labelledby="steps-title">
+            <h2 id="steps-title"><span class="mono-label">01</span> Техника по шагам</h2>
+            <ol class="step-list">
+              {data.steps.map((step) => <li>{step}</li>)}
+            </ol>
+          </section>
+
+          <div class="grid grid--2" style="margin-top: 24px">
+            <section class="card card--accent accent-yellow" aria-labelledby="cues-title">
+              <h2 id="cues-title" class="exercise-block__h3"><Icon name="check" size={16} /> Подсказки</h2>
+              <ul class="tick-list">
+                {data.cues.map((cue) => <li>{cue}</li>)}
+              </ul>
+            </section>
+            <section class="card card--accent accent-red" aria-labelledby="mistakes-title">
+              <h2 id="mistakes-title" class="exercise-block__h3"><Icon name="alert" size={16} /> Частые ошибки</h2>
+              <ul class="tick-list tick-list--cross">
+                {data.mistakes.map((mistake) => <li>{mistake}</li>)}
+              </ul>
+            </section>
+          </div>
+
+          <div class="callout callout--yellow" style="margin-top: 20px">
+            <div class="callout__title"><Icon name="shield" size={14} /> Безопасность</div>
+            <p>{data.safety}</p>
+          </div>
+
+          <section class="exercise-block" style="margin-top: 26px" aria-labelledby="prog-title">
+            <h2 id="prog-title"><span class="mono-label">02</span> Как встроить в тренировку</h2>
+            <p class="exercise-para">{data.programming}</p>
+          </section>
+
+          {
+            alternatives.length > 0 && (
+              <section class="exercise-block" style="margin-top: 26px" aria-labelledby="alt-title">
+                <h2 id="alt-title"><span class="mono-label">03</span> Альтернативы</h2>
+                <div class="related-exercises">
+                  {alternatives.map((alt) => (
+                    <a class="related-exercise" href={`/exercises/${alt.id}/`}>
+                      <span>{MUSCLE_GROUPS[alt.data.muscleGroup]} · {EQUIPMENT_LABELS[alt.data.equipment]}</span>
+                      <strong>{alt.data.name}</strong>
+                    </a>
+                  ))}
+                </div>
+              </section>
+            )
+          }
+
+          {
+            relatedArticles.length > 0 && (
+              <section class="exercise-block" style="margin-top: 26px" aria-labelledby="art-title">
+                <h2 id="art-title"><span class="mono-label">04</span> Читать по теме</h2>
+                <div class="related-exercises">
+                  {relatedArticles.map((article) => (
+                    <a class="related-exercise" href={articleUrl(article.data.category, article.id.split('/').pop() ?? article.id)}>
+                      <span>{CATEGORY_META[article.data.category].label}</span>
+                      <strong>{article.data.title}</strong>
+                    </a>
+                  ))}
+                </div>
+              </section>
+            )
+          }
+
+          <div class="btn-row" style="margin-top: 32px">
+            <a class="btn btn--ghost" href="/exercises/"><Icon name="arrow-left" size={16} /> Все упражнения</a>
+            <a class="btn" href="/program-builder/"><Icon name="builder" size={16} /> В конструктор программ</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</BaseLayout>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-media-tabs]').forEach((root) => {
+    const tabs = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-media-tab]'));
+    const panels = Array.from(root.querySelectorAll<HTMLElement>('[data-media-panel]'));
+    if (tabs.length < 2) return;
+
+    const activate = (name: string, focus = true) => {
+      tabs.forEach((tab) => {
+        const active = tab.dataset.mediaTab === name;
+        tab.classList.toggle('is-active', active);
+        tab.setAttribute('aria-selected', String(active));
+        tab.tabIndex = active ? 0 : -1;
+        if (active && focus) tab.focus();
+      });
+      panels.forEach((panel) => {
+        panel.hidden = panel.dataset.mediaPanel !== name;
+      });
+    };
+
+    tabs.forEach((tab, index) => {
+      tab.addEventListener('click', () => activate(tab.dataset.mediaTab ?? 'video'));
+      tab.addEventListener('keydown', (event) => {
+        if (event.key === 'ArrowRight' || event.key === 'ArrowLeft') {
+          event.preventDefault();
+          const next = tabs[(index + (event.key === 'ArrowRight' ? 1 : -1) + tabs.length) % tabs.length];
+          activate(next.dataset.mediaTab ?? 'video');
+        } else if (event.key === 'Home' || event.key === 'End') {
+          event.preventDefault();
+          const target = event.key === 'Home' ? tabs[0] : tabs[tabs.length - 1];
+          activate(target.dataset.mediaTab ?? 'video');
+        }
+      });
+    });
+  });
+</script>

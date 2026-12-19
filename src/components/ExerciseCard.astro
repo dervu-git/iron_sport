@@ -1,0 +1,47 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { EQUIPMENT_LABELS, LEVEL_LABELS, MUSCLE_GROUPS, PLACE_LABELS } from '../data/taxonomy';
+import { ANIMATIONS } from '../data/animations';
+import AnimationScene from './AnimationScene';
+import Icon from './Icon.astro';
+
+interface Props {
+  entry: CollectionEntry<'exercises'>;
+  compact?: boolean;
+  /** Показать статичный кадр анимации (для подборок на главной). Рендерится на сервере, без JS. */
+  poster?: boolean;
+}
+
+const { entry, compact = false, poster = false } = Astro.props;
+const level = entry.data.level;
+const animation = poster ? ANIMATIONS[entry.id] : undefined;
+---
+
+<a class:list={['exercise-card', { 'exercise-card--compact': compact }]} href={`/exercises/${entry.id}/`}>
+  {
+    animation && (
+      <div class="exercise-card__poster" aria-hidden="true">
+        <AnimationScene config={animation} pose={animation.frames[0]} idPrefix={`poster-${entry.id}`} />
+      </div>
+    )
+  }
+  <div class="exercise-card__top">
+    <span class="exercise-card__group">{MUSCLE_GROUPS[entry.data.muscleGroup]}</span>
+    <span class="exercise-card__level" title={`Уровень: ${LEVEL_LABELS[level]}`}>
+      {[1, 2, 3].map((n) => <i class:list={[{ 'is-on': n <= level }]} />)}
+    </span>
+  </div>
+  <h3 class="exercise-card__name">{entry.data.name}</h3>
+  <p class="exercise-card__summary">{entry.data.summary}</p>
+  <div class="exercise-card__meta">
+    <span>
+      <Icon name="dumbbell" size={13} />
+      {EQUIPMENT_LABELS[entry.data.equipment]}
+    </span>
+    <span>{entry.data.places.map((place) => PLACE_LABELS[place]).join(' / ')}</span>
+  </div>
+  <div class="exercise-card__foot">
+    <span>{LEVEL_LABELS[level]}</span>
+    <span class="exercise-card__arrow" aria-hidden="true">→</span>
+  </div>
+</a>

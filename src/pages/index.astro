@@ -1,0 +1,285 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ArticleCard from '../components/ArticleCard.astro';
+import ExerciseCard from '../components/ExerciseCard.astro';
+import Icon from '../components/Icon.astro';
+import { HUBS, HUB_ORDER } from '../data/taxonomy';
+import { sortByDate } from '../lib/content';
+import { declension } from '../lib/format';
+
+const [articles, exercises, recipes] = await Promise.all([
+  getCollection('articles'),
+  getCollection('exercises'),
+  getCollection('recipes'),
+]);
+
+const latest = sortByDate(articles).slice(0, 3);
+const featuredSlugs = ['barbell-squat', 'bench-press', 'romanian-deadlift'];
+const featuredExercises = [
+  ...featuredSlugs.map((slug) => exercises.find((entry) => entry.id === slug)).filter((entry): entry is NonNullable<typeof entry> => Boolean(entry)),
+  ...exercises,
+].slice(0, 3);
+const featuredRecipes = recipes.slice(0, 3);
+const totalSources = articles.reduce((sum, entry) => sum + entry.data.sources.length, 0);
+
+const hubs = HUB_ORDER.map((slug, index) => ({
+  ...HUBS[slug],
+  num: String(index + 1).padStart(2, '0'),
+  count: articles.filter((entry) => HUBS[slug].categories.includes(entry.data.category)).length,
+}));
+
+const tools = [
+  { href: '/tools/one-rep-max/', title: 'Калькулятор 1ПМ', text: 'Оценка максимума и таблица процентов для рабочих весов.', icon: 'trophy' },
+  { href: '/tools/plate-calculator/', title: 'Калькулятор блинов', text: 'Какой вес уже на штанге и что добавить до нужного.', icon: 'target' },
+  { href: '/tools/rest-timer/', title: 'Таймер отдыха', text: 'Интервалы между подходами со звуком и вибрацией.', icon: 'clock' },
+  { href: '/tools/calorie-calculator/', title: 'Калькулятор КБЖУ', text: 'Калории и белок по формуле Миффлина — Сан Жеора.', icon: 'calculator' },
+];
+---
+
+<BaseLayout description="IRON.SPORT — доказательный бодибилдинг: гормоны, биомеханика, миофасциальный релиз, библиотека упражнений с анимациями, конструктор программ, дневник и калькуляторы.">
+  <section class="home-hero">
+    <div class="container">
+      <div class="home-hero__grid">
+        <div>
+          <p class="eyebrow eyebrow--red">Бодибилдинг без мифов</p>
+          <h1>
+            <span class="h1-line">Строй тело.</span>
+            <span class="h1-line h1-accent">Понимай</span>
+            <span class="h1-line h1-outline">механику.</span>
+          </h1>
+          <p class="home-hero__lead">
+            База знаний о гормонах, биомеханике и восстановлении. Библиотека упражнений
+            с техникой и анимациями. Конструктор программ, дневник и калькуляторы — без
+            регистрации и обещаний «секретной методики».
+          </p>
+          <div class="home-hero__actions">
+            <a class="btn btn--lg" href="/exercises/">Открыть упражнения</a>
+            <a class="btn btn--ghost btn--lg" href="/program-builder/">Собрать программу</a>
+          </div>
+          <ul class="home-hero__facts">
+            <li><b>{articles.length}</b> материалов</li>
+            <li><b>{exercises.length}</b> упражнений</li>
+            <li><b>{totalSources}</b> источников</li>
+          </ul>
+        </div>
+
+        <div class="home-hero__visual" aria-hidden="true">
+          <div class="plate-graphic">
+            <div class="plate-graphic__ring"></div>
+            <div class="plate-graphic__wedge"></div>
+            <div class="plate-graphic__line"></div>
+            <div class="plate-graphic__core">
+              <strong>IRON<br />SPORT</strong>
+              <span>est. 2026</span>
+            </div>
+            <div class="plate-graphic__tag plate-graphic__tag--top">прогрессия</div>
+            <div class="plate-graphic__tag plate-graphic__tag--bottom">биомеханика</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section home-section--hubs">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <p class="mono-label" style="margin-bottom: 8px">База знаний / 01</p>
+          <h2>Четыре направления</h2>
+        </div>
+        <p class="section-head__lead">
+          Не советы из зала, а разборы с источниками. Начните с того, что мешает прогрессу
+          именно сейчас.
+        </p>
+      </div>
+
+      <div class="grid grid--4">
+        {hubs.map((hub) => (
+          <a class={`hub-card accent-${hub.accent}`} href={`/${hub.slug}/`}>
+            <div class="hub-card__top">
+              <span class="hub-card__num">{hub.num}</span>
+              <Icon name={hub.slug === 'hormones' ? 'pulse' : hub.slug === 'biomechanics' ? 'lever' : hub.slug === 'mfr' ? 'roller' : 'article'} size={34} class="hub-card__glyph" />
+            </div>
+            <h3>{hub.title}</h3>
+            <p>{hub.description}</p>
+            <span class="hub-card__more">{hub.count} {declension(hub.count, ['материал', 'материала', 'материалов'])}</span>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <p class="mono-label" style="margin-bottom: 8px">Свежее / 02</p>
+          <h2>Новые материалы</h2>
+        </div>
+        <a class="link-arrow" href="/articles/">Все статьи</a>
+      </div>
+
+      {latest.length > 0 ? (
+        <div class="grid grid--3">
+          {latest.map((entry) => <ArticleCard entry={entry} />)}
+        </div>
+      ) : (
+        <div class="empty-state">Материалы готовятся. Пока откройте разделы базы знаний.</div>
+      )}
+    </div>
+  </section>
+
+  <section class="section section--tight">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <p class="mono-label" style="margin-bottom: 8px">Техника / 03</p>
+          <h2>Упражнения с анимацией</h2>
+        </div>
+        <a class="link-arrow" href="/exercises/">Вся библиотека</a>
+      </div>
+
+      {featuredExercises.length > 0 ? (
+        <div class="grid grid--3">
+          {featuredExercises.map((entry) => <ExerciseCard entry={entry} poster />)}
+        </div>
+      ) : (
+        <div class="card card--cut">
+          <h3>Библиотека собирается</h3>
+          <p class="text-muted" style="margin-bottom: 16px">
+            Карточки упражнений с шагами, подсказками, ошибками и анимацией техники появятся здесь.
+          </p>
+          <a class="btn btn--sm" href="/exercises/">Посмотреть раздел</a>
+        </div>
+      )}
+    </div>
+  </section>
+
+  <section class="section section--tight">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <p class="mono-label" style="margin-bottom: 8px">Инструменты / 04</p>
+          <h2>Считать, а не угадывать</h2>
+        </div>
+        <a class="link-arrow" href="/tools/">Все инструменты</a>
+      </div>
+      <div class="grid grid--2">
+        {tools.map((tool) => (
+          <a class="tool-teaser" href={tool.href}>
+            <span class="tool-teaser__icon"><Icon name={tool.icon} size={20} /></span>
+            <span>
+              <h3>{tool.title}</h3>
+              <p>{tool.text}</p>
+            </span>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <p class="mono-label" style="margin-bottom: 8px">Питание / 05</p>
+          <h2>Рецепты с КБЖУ</h2>
+        </div>
+        <a class="link-arrow" href="/recipes/">Все рецепты</a>
+      </div>
+
+      {featuredRecipes.length > 0 ? (
+        <div class="grid grid--3">
+          {featuredRecipes.map((recipe) => (
+            <a class="recipe-card" href={`/recipes/${recipe.id}/`}>
+              <div class="recipe-card__meta">
+                <span class="chip chip--yellow">{recipe.data.kcal} ккал</span>
+                <span class="mono-label">{recipe.data.timeMinutes} мин</span>
+              </div>
+              <h3>{recipe.data.title}</h3>
+              <p>{recipe.data.summary}</p>
+              <div class="recipe-card__macros">
+                <span><b>{recipe.data.protein}</b> Б</span>
+                <span><b>{recipe.data.fat}</b> Ж</span>
+                <span><b>{recipe.data.carbs}</b> У</span>
+              </div>
+            </a>
+          ))}
+        </div>
+      ) : (
+        <div class="empty-state">Рецепты готовятся.</div>
+      )}
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="cta-band">
+        <div>
+          <p class="mono-label" style="margin-bottom: 8px">Программа</p>
+          <h2>Соберите неделю за 5 минут</h2>
+          <p>
+            Выберите цель, дни и упражнения. Программа сохранится в браузере — без аккаунта,
+            почты и передачи данных.
+          </p>
+        </div>
+        <div class="btn-row">
+          <a class="btn btn--lg" href="/program-builder/">Конструктор программ</a>
+          <a class="btn btn--ghost btn--lg" href="/diary/">Дневник</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--tight">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <p class="mono-label" style="margin-bottom: 8px">FAQ</p>
+          <h2>Частые вопросы</h2>
+        </div>
+      </div>
+      <div class="faq-list">
+        <details class="faq-item">
+          <summary>Это медицинский сайт?</summary>
+          <div class="faq-item__body">
+            <p>
+              Нет. Материалы носят образовательный характер и не заменяют консультацию врача,
+              диагностику или лечение. При боли, травме или симптомах обратитесь к специалисту.
+            </p>
+          </div>
+        </details>
+        <details class="faq-item">
+          <summary>Нужна регистрация?</summary>
+          <div class="faq-item__body">
+            <p>
+              Нет. Программы, дневник и прогресс хранятся локально в вашем браузере. Вы можете
+              экспортировать данные в JSON и перенести их на другое устройство.
+            </p>
+          </div>
+        </details>
+        <details class="faq-item">
+          <summary>Откуда видео и анимации упражнений?</summary>
+          <div class="faq-item__body">
+            <p>
+              У каждого упражнения есть проверенный ролик YouTube: он подключается только после нажатия
+              и через домен youtube-nocookie.com. Для 21 ключевого движения дополнительно нарисована
+              собственная схема-анимация с фазами и подсветкой рабочих мышц — её можно смотреть без
+              интернета. На странице упражнения переключайтесь между вкладками «Видео» и «Схема движения».
+            </p>
+          </div>
+        </details>
+        <details class="faq-item">
+          <summary>Подойдёт ли новичку?</summary>
+          <div class="faq-item__body">
+            <p>
+              Да, если начать с базовых упражнений и умеренного объёма. В карточках указан
+              уровень сложности, а конструктор помогает не перегрузить первую неделю.
+            </p>
+          </div>
+        </details>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

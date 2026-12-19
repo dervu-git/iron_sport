@@ -1,0 +1,24 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ToolsNav from '../../components/ToolsNav.astro';
+import OneRepMax from '../../components/tools/OneRepMax';
+---
+
+<BaseLayout title="Калькулятор 1ПМ" description="Рассчитайте одноповторный максимум по формуле Эпли и получите таблицу рабочих весов в процентах от 1ПМ.">
+  <div class="page-intro">
+    <div class="container">
+      <p class="eyebrow eyebrow--red">Инструменты</p>
+      <h1>Калькулятор 1ПМ</h1>
+      <p class="page-intro__lead">
+        Оцените одноповторный максимум по рабочему подходу и посмотрите таблицу процентов для
+        планирования. Помните: это оценка с погрешностью, а не точное значение.
+      </p>
+      <ToolsNav current="/tools/one-rep-max/" />
+    </div>
+  </div>
+  <div class="page-body">
+    <div class="container">
+      <OneRepMax client:load />
+    </div>
+  </div>
+</BaseLayout>

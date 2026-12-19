@@ -1,0 +1,2 @@
+# Страница 404 для Apache-хостинга: Astro собирает её в dist/404.html.
+ErrorDocument 404 /404.html

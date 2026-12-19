@@ -1,0 +1,81 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ToolsNav from '../../components/ToolsNav.astro';
+import Icon from '../../components/Icon.astro';
+
+const tools = [
+  {
+    href: '/tools/one-rep-max/',
+    title: 'Калькулятор 1ПМ',
+    text: 'Оценка одноповторного максимума по формуле Эпли и таблица рабочих весов в процентах.',
+    icon: 'trophy',
+    accent: 'red',
+    tag: 'Сила',
+  },
+  {
+    href: '/tools/plate-calculator/',
+    title: 'Калькулятор блинов',
+    text: 'Какие блины повесить на гриф под нужный вес — с учётом доступных пар и визуальной схемой.',
+    icon: 'target',
+    accent: 'yellow',
+    tag: 'Зал',
+  },
+  {
+    href: '/tools/rest-timer/',
+    title: 'Таймер отдыха',
+    text: 'Интервалы между подходами со звуком и вибрацией. Отсчёт идёт по системным часам.',
+    icon: 'clock',
+    accent: 'blue',
+    tag: 'Тренировка',
+  },
+  {
+    href: '/tools/calorie-calculator/',
+    title: 'Калькулятор КБЖУ',
+    text: 'Суточная калорийность по формуле Миффлина — Сан Жеора и диапазоны белков, жиров и углеводов.',
+    icon: 'calculator',
+    accent: 'red',
+    tag: 'Питание',
+  },
+];
+---
+
+<BaseLayout title="Инструменты" description="Калькуляторы 1ПМ, блинов, КБЖУ и таймер отдыха для тренировок. Работают офлайн и без регистрации.">
+  <div class="page-intro">
+    <div class="container">
+      <p class="eyebrow eyebrow--red">Инструменты</p>
+      <h1>Инструменты</h1>
+      <p class="page-intro__lead">
+        Четыре прикладных калькулятора для тренировок и питания. Все расчёты выполняются прямо в
+        браузере — данные никуда не отправляются.
+      </p>
+      <ToolsNav current="/tools/" />
+    </div>
+  </div>
+  <div class="page-body">
+    <div class="container">
+      <div class="grid grid--2">
+        {
+          tools.map((tool) => (
+            <a class={`tool-teaser accent-${tool.accent}`} href={tool.href}>
+              <span class="tool-teaser__icon"><Icon name={tool.icon} size={22} /></span>
+              <span>
+                <span class="mono-label">{tool.tag}</span>
+                <h3>{tool.title}</h3>
+                <p>{tool.text}</p>
+              </span>
+            </a>
+          ))
+        }
+      </div>
+
+      <div class="callout callout--blue" style="margin-top: 26px">
+        <div class="callout__title">Точность расчётов</div>
+        <p>
+          Калькуляторы дают ориентиры, а не медицинские предписания. Формулы 1ПМ имеют
+          погрешность, а расход калорий индивидуален. При заболеваниях, беременности и приёме
+          лекарств обсудите нагрузку и питание с врачом.
+        </p>
+      </div>
+    </div>
+  </div>
+</BaseLayout>

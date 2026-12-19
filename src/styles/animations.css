@@ -1,0 +1,357 @@
+/* ==========================================================================
+   IRON.SPORT — интерактивные анимации упражнений (ExerciseAnimation + AnimationScene)
+   ========================================================================== */
+
+.exanim {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  background: #08080a;
+}
+
+.exanim__stage {
+  position: relative;
+  background: #08080a;
+  line-height: 0;
+}
+
+.exanim__stage .ag {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.exanim__controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border-top: 1px solid var(--line);
+  background: #0a0a0d;
+}
+
+.exanim__btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  flex: none;
+  border: 1px solid var(--line-strong);
+  background: var(--surface);
+  color: var(--text);
+  transition:
+    background-color 0.15s ease,
+    border-color 0.15s ease,
+    color 0.15s ease;
+}
+
+.exanim__btn:hover {
+  border-color: var(--red);
+  background: var(--surface-2);
+  color: var(--red-bright);
+}
+
+.exanim__btn--play {
+  width: 42px;
+  background: var(--red);
+  border-color: var(--red);
+  color: #fff;
+}
+
+.exanim__btn--play:hover {
+  background: var(--red-bright);
+  border-color: var(--red-bright);
+  color: #fff;
+}
+
+.exanim__progress {
+  position: relative;
+  flex: 1;
+  height: 4px;
+  min-width: 40px;
+  background: var(--line);
+}
+
+.exanim__progress span {
+  display: block;
+  height: 100%;
+  background: var(--red);
+  transition: width 0.08s linear;
+}
+
+.exanim__progress i {
+  position: absolute;
+  top: -3px;
+  width: 1px;
+  height: 10px;
+  background: var(--line-strong);
+}
+
+.exanim__speed {
+  flex: none;
+  display: inline-flex;
+}
+
+.exanim__speed select {
+  height: 34px;
+  padding: 0 4px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  cursor: pointer;
+}
+
+.exanim__speed select:hover {
+  border-color: var(--line-strong);
+  color: var(--text);
+}
+
+.exanim__phases {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  border-top: 1px solid var(--line);
+  background: #0a0a0d;
+}
+
+.exanim__phase {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  min-width: 0;
+  padding: 11px 12px 12px;
+  border: 0;
+  border-top: 2px solid transparent;
+  background: transparent;
+  color: var(--muted-2);
+  text-align: left;
+  transition:
+    background-color 0.15s ease,
+    color 0.15s ease,
+    border-color 0.15s ease;
+}
+
+.exanim__phase + .exanim__phase {
+  border-left: 1px solid var(--line);
+}
+
+.exanim__phase:hover {
+  background: rgba(255, 255, 255, 0.03);
+  color: var(--muted);
+}
+
+.exanim__phase.is-active {
+  border-top-color: var(--red);
+  background: linear-gradient(180deg, rgba(225, 29, 46, 0.12), rgba(225, 29, 46, 0) 75%);
+  color: var(--text);
+}
+
+.exanim__phase-num {
+  flex: none;
+  padding-top: 1px;
+  font-family: var(--font-mono);
+  font-size: 0.64rem;
+  letter-spacing: 0.08em;
+  color: var(--muted-2);
+}
+
+.exanim__phase.is-active .exanim__phase-num {
+  color: var(--red-bright);
+}
+
+.exanim__phase-text {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.exanim__phase-text strong {
+  font-size: 0.83rem;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: 0.01em;
+  color: inherit;
+}
+
+.exanim__phase-text em {
+  font-style: normal;
+  font-size: 0.73rem;
+  line-height: 1.38;
+  color: var(--muted-2);
+}
+
+.exanim__phase.is-active .exanim__phase-text em {
+  color: var(--muted);
+}
+
+.exanim__legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 13px;
+  padding: 9px 12px 10px;
+  border-top: 1px solid var(--line);
+  background: #0a0a0d;
+}
+
+.exanim__legend-label {
+  font-family: var(--font-mono);
+  font-size: 0.6rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted-2);
+}
+
+.exanim__muscle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.74rem;
+  line-height: 1.2;
+  color: var(--muted);
+}
+
+.exanim__muscle i {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  background: var(--red-bright);
+  flex: none;
+}
+
+@keyframes agPulse {
+  0%,
+  100% {
+    opacity: 0.58;
+  }
+  50% {
+    opacity: 0.96;
+  }
+}
+
+.ag__hl.is-pulsing {
+  animation: agPulse 2.6s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ag__hl.is-pulsing {
+    animation: none;
+  }
+}
+
+/* ---------- Вкладки «Видео / Схема движения» ---------- */
+
+.media-tabs {
+  display: flex;
+  flex-direction: column;
+}
+
+.media-tabs__nav {
+  display: flex;
+  gap: 0;
+  border: 1px solid var(--line);
+  border-bottom: 0;
+  background: #0a0a0d;
+}
+
+.media-tabs__btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  flex: 1 1 0;
+  min-height: 42px;
+  padding: 9px 12px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: transparent;
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  transition:
+    color 0.15s ease,
+    background-color 0.15s ease,
+    border-color 0.15s ease;
+}
+
+.media-tabs__btn + .media-tabs__btn {
+  border-left: 1px solid var(--line);
+}
+
+.media-tabs__btn:hover {
+  color: var(--text);
+  background: var(--surface);
+}
+
+.media-tabs__btn.is-active {
+  color: var(--text);
+  border-bottom-color: var(--red);
+  background: var(--surface);
+}
+
+.media-tabs__btn.is-active svg {
+  color: var(--red-bright);
+}
+
+.media-tabs__btn:focus-visible {
+  position: relative;
+  z-index: 2;
+}
+
+.media-tabs [role='tabpanel'] {
+  border: 1px solid var(--line);
+  border-top: 0;
+  background: #08080a;
+}
+
+.exercise-media__frame--anim {
+  border: 0;
+  background: #08080a;
+}
+
+.exercise-media__frame--anim .exanim {
+  height: auto;
+}
+
+.media-tabs [role='tabpanel'] .video-embed {
+  padding: 10px;
+}
+
+.media-tabs [role='tabpanel'] .video-facade {
+  border: 0;
+}
+
+.media-tabs [role='tabpanel'] .video-note {
+  padding: 0 2px 2px;
+}
+
+.media-tabs [role='tabpanel'][hidden] {
+  display: none !important;
+}
+
+@media (max-width: 420px) {
+  .media-tabs__btn {
+    font-size: 0.62rem;
+    letter-spacing: 0.06em;
+    padding-inline: 8px;
+  }
+
+  .exanim__phase {
+    padding: 10px 9px 11px;
+    gap: 6px;
+  }
+
+  .exanim__phase-text strong {
+    font-size: 0.78rem;
+  }
+
+  .exanim__phase-text em {
+    font-size: 0.68rem;
+  }
+}

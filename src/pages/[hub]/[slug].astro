@@ -1,0 +1,198 @@
+---
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import Icon from '../../components/Icon.astro';
+import { CATEGORY_META, HUBS, hubForCategory } from '../../data/taxonomy';
+import { articlePath, articleSlug, sortByDate } from '../../lib/content';
+import { formatDate } from '../../lib/format';
+
+export async function getStaticPaths() {
+  const articles = await getCollection('articles');
+  return articles.map((entry) => ({
+    params: { hub: hubForCategory(entry.data.category), slug: articleSlug(entry.id) },
+    props: { entry },
+  }));
+}
+
+const { entry } = Astro.props;
+const meta = CATEGORY_META[entry.data.category];
+const hub = HUBS[hubForCategory(entry.data.category)];
+const { Content, headings } = await render(entry);
+const date = entry.data.updatedAt ?? entry.data.publishedAt;
+
+const toc = (headings ?? []).filter((heading) => heading.depth === 2 || heading.depth === 3);
+
+const allExercises = await getCollection('exercises');
+const relatedExercises = entry.data.relatedExercises
+  .map((slug) => allExercises.find((exercise) => exercise.id === slug))
+  .filter((exercise): exercise is NonNullable<typeof exercise> => Boolean(exercise));
+
+const allArticles = await getCollection('articles');
+const more = sortByDate(
+  allArticles.filter(
+    (item) => item.id !== entry.id && hubForCategory(item.data.category) === hub.slug,
+  ),
+).slice(0, 3);
+
+const disclaimer =
+  entry.data.category === 'hormones' || entry.data.category === 'mfr'
+    ? 'Материал носит образовательный характер и не является медицинской консультацией, диагностикой или назначением лечения. При симптомах, боли или сомнениях обратитесь к врачу.'
+    : 'Материал носит информационный характер. Программа тренировок и питание подбираются индивидуально с учётом состояния здоровья и опыта.';
+---
+
+<BaseLayout title={entry.data.title} description={entry.data.description} type="article">
+  <div class={`article-hero accent-${meta.accent}`}>
+    <div class="container">
+      <Breadcrumbs items={[{ label: hub.navTitle, href: `/${hub.slug}/` }, { label: meta.label }]} />
+      <div class="article-hero__inner">
+        <p class={`eyebrow eyebrow--${meta.accent}`} style="margin-top: 22px">{meta.label}</p>
+        <h1>{entry.data.title}</h1>
+        <p class="article-hero__desc">{entry.data.description}</p>
+        <div class="article-meta">
+          <span>
+            <Icon name="calendar" size={14} />
+            {formatDate(date)}
+          </span>
+          <span>
+            <Icon name="clock" size={14} />
+            {Math.max(6, Math.round((entry.body ?? '').split(/\s+/).length / 190))} мин чтения
+          </span>
+          <span>
+            <Icon name="source" size={14} />
+            {entry.data.sources.length} источников
+          </span>
+        </div>
+        {
+          entry.data.tags.length > 0 && (
+            <div class="chip-row" style="margin-top: 16px">
+              {entry.data.tags.map((tag) => (
+                <span class="chip">{tag}</span>
+              ))}
+            </div>
+          )
+        }
+      </div>
+    </div>
+  </div>
+
+  <div class="container">
+    <div class="article-layout">
+      <article class="article-main">
+        {
+          entry.data.keyPoints.length > 0 && (
+            <div class="key-points">
+              <h2 class="key-points__title">
+                <Icon name="bolt" size={14} />
+                Коротко
+              </h2>
+              <ul>
+                {entry.data.keyPoints.map((point) => (
+                  <li>{point}</li>
+                ))}
+              </ul>
+            </div>
+          )
+        }
+
+        <div class="prose">
+          <Content />
+        </div>
+
+        <div class="article-footer">
+          <div class="disclaimer">
+            <strong>Дисклеймер</strong>
+            {disclaimer}
+          </div>
+
+          <section class="sources" aria-labelledby="sources-title">
+            <div class="sources__head">
+              <h2 id="sources-title">Источники</h2>
+              <span>{entry.data.sources.length} публикаций</span>
+            </div>
+            <ol>
+              {
+                entry.data.sources.map((source) => (
+                  <li>
+                    {source.title} —{' '}
+                    <a href={source.url} target="_blank" rel="noopener noreferrer nofollow">
+                      {new URL(source.url).hostname.replace('www.', '')}
+                    </a>
+                  </li>
+                ))
+              }
+            </ol>
+          </section>
+        </div>
+
+        {
+          relatedExercises.length > 0 && (
+            <section class="related-block" aria-labelledby="related-title">
+              <h2 id="related-title">Упражнения по теме</h2>
+              <div class="related-exercises">
+                {relatedExercises.map((exercise) => (
+                  <a class="related-exercise" href={`/exercises/${exercise.id}/`}>
+                    <span>{exercise.data.pattern.replace('_', ' ')}</span>
+                    <strong>{exercise.data.name}</strong>
+                  </a>
+                ))}
+              </div>
+            </section>
+          )
+        }
+
+        {
+          more.length > 0 && (
+            <section class="related-block" aria-labelledby="more-title">
+              <h2 id="more-title">Читать дальше</h2>
+              <div class="grid grid--3">
+                {more.map((item) => (
+                  <a class="card card--hover" href={articlePath(item)}>
+                    <div class="card__top">
+                      <span class="mono-label">{CATEGORY_META[item.data.category].label}</span>
+                    </div>
+                    <h3 class="card__title">{item.data.title}</h3>
+                    <p class="card__text">{item.data.description}</p>
+                  </a>
+                ))}
+              </div>
+            </section>
+          )
+        }
+      </article>
+
+      <aside class="article-aside">
+        {
+          toc.length > 1 && (
+            <nav class="toc" aria-label="Содержание статьи">
+              <p class="toc__title">Содержание</p>
+              <ul class="toc__list">
+                {toc.map((heading) => (
+                  <li class={heading.depth === 3 ? 'toc__item--h3' : ''}>
+                    <a href={`#${heading.slug}`}>{heading.text}</a>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+          )
+        }
+
+        <div class={`aside-card accent-${meta.accent}`}>
+          <p class="aside-card__title">Как читать</p>
+          <p>
+            Ссылки на исследования — в конце статьи. Если утверждение спорное, это указано в тексте.
+            Материалы не заменяют консультацию врача.
+          </p>
+        </div>
+
+        <div class="aside-card">
+          <p class="aside-card__title" style="color: var(--yellow)">Практика</p>
+          <p>
+            Техника важнее цифр в дневнике. Откройте <a href="/exercises/">библиотеку упражнений</a> и
+            сверьте движение с анимацией.
+          </p>
+        </div>
+      </aside>
+    </div>
+  </div>
+</BaseLayout>

@@ -1,0 +1,96 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import Icon from '../../components/Icon.astro';
+import RecipeScaler from '../../components/RecipeScaler';
+import { GOAL_LABELS, MEAL_LABELS } from '../../data/taxonomy';
+
+export async function getStaticPaths() {
+  const recipes = await getCollection('recipes');
+  return recipes.map((entry) => ({ params: { slug: entry.id }, props: { entry } }));
+}
+
+const { entry } = Astro.props;
+const data = entry.data;
+const all = await getCollection('recipes');
+const more = all.filter((item) => item.id !== entry.id && (item.data.goal === data.goal || item.data.meal === data.meal)).slice(0, 3);
+const perPortionEnergy = data.protein * 4 + data.carbs * 4 + data.fat * 9;
+const mismatch = Math.abs(perPortionEnergy - data.kcal) / data.kcal > 0.08;
+---
+
+<BaseLayout title={data.title} description={data.summary} type="article">
+  <div class="container">
+    <Breadcrumbs items={[{ label: 'Рецепты', href: '/recipes/' }, { label: MEAL_LABELS[data.meal] }]} />
+  </div>
+
+  <header class="article-hero">
+    <div class="container">
+      <div class="article-hero__inner">
+        <p class="eyebrow eyebrow--yellow" style="margin-top: 18px">Рецепт · {GOAL_LABELS[data.goal]}</p>
+        <h1>{data.title}</h1>
+        <p class="article-hero__desc">{data.summary}</p>
+        <div class="chip-row">
+          <span class="chip chip--yellow">{MEAL_LABELS[data.meal]}</span>
+          <span class="chip"><Icon name="clock" size={12} /> {data.timeMinutes} мин</span>
+          <span class="chip">На {data.servings} {data.servings === 1 ? 'порцию' : data.servings < 5 ? 'порции' : 'порций'}</span>
+          {data.tags.map((tag) => <span class="chip">{tag}</span>)}
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <div class="page-body">
+    <div class="container">
+      <div class="recipe-layout">
+        <div class="recipe-main">
+          <div class="macro-grid" aria-label="КБЖУ на одну порцию">
+            <div class="macro macro--kcal"><b>{data.kcal}</b><span>ккал</span></div>
+            <div class="macro macro--p"><b>{data.protein}</b><span>белок, г</span></div>
+            <div class="macro macro--f"><b>{data.fat}</b><span>жиры, г</span></div>
+            <div class="macro macro--c"><b>{data.carbs}</b><span>углеводы, г</span></div>
+          </div>
+          <p class="mono-label" style="margin: 10px 0 22px">На одну порцию. {mismatch ? 'Значения округлены и могут отличаться от расчёта по БЖУ.' : 'Проверено: 4×Б + 4×У + 9×Ж ≈ ккал.'}</p>
+
+          <RecipeScaler
+            client:load
+            recipe={{
+              title: data.title,
+              servings: data.servings,
+              kcal: data.kcal,
+              protein: data.protein,
+              fat: data.fat,
+              carbs: data.carbs,
+              ingredients: data.ingredients,
+              steps: data.steps,
+            }}
+          />
+
+          <div class="disclaimer" style="margin-top: 28px">
+            <strong>Примечание</strong>
+            КБЖУ рассчитаны по типичным значениям продуктов и носят ориентировочный характер. Если вы следите за рационом при заболеваниях, беременности или расстройстве пищевого поведения, обсудите питание со специалистом.
+          </div>
+        </div>
+
+        <aside class="article-aside">
+          <div class="aside-card accent-yellow">
+            <p class="aside-card__title">Как читать цифры</p>
+            <p>
+              Белок и клетчатка повышают сытость, а общая калорийность и количество белка за день важнее
+              отдельных продуктов. Оценивайте рецепт в контексте всего рациона—
+              <a href="/tools/calorie-calculator/">рассчитайте норму КБЖУ</a>.
+            </p>
+          </div>
+          <div class="aside-card">
+            <p class="aside-card__title">Ещё рецепты</p>
+            <ul class="aside-links">
+              {more.map((item) => (
+                <li><a href={`/recipes/${item.id}/`}>{item.data.title}</a></li>
+              ))}
+            </ul>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </div>
+</BaseLayout>

@@ -1,0 +1,62 @@
+---
+interface Props {
+  youtubeId: string;
+  title: string;
+  channel?: string;
+  url?: string;
+  note?: string;
+}
+
+const {
+  youtubeId,
+  title,
+  channel = '',
+  url = `https://www.youtube.com/watch?v=${youtubeId}`,
+  note = 'Видео загружается с youtube-nocookie.com только после нажатия; после запуска Google может использовать cookie — подробнее в <a href="/privacy/">политике конфиденциальности</a>',
+} = Astro.props;
+---
+
+<div class="video-embed" data-video-id={youtubeId} data-video-title={title}>
+  <button class="video-facade" type="button" data-video-play aria-label={`Загрузить видео: ${title}`}>
+    <span class="video-facade__note">YouTube · по клику</span>
+    <span class="video-facade__icon" aria-hidden="true">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z" /></svg>
+    </span>
+    <span class="video-facade__title">{title}</span>
+    <span class="video-facade__meta">{channel ? `${channel} · ` : ''}нажмите, чтобы загрузить</span>
+  </button>
+  <noscript>
+    <p class="video-noscript">
+      Для просмотра видео включите JavaScript или откройте ролик напрямую:
+      <a href={url} target="_blank" rel="noopener noreferrer nofollow">{title}</a>.
+    </p>
+  </noscript>
+  <p class="video-note"><Fragment set:html={note} />. <a href={url} target="_blank" rel="noopener noreferrer nofollow">Открыть на YouTube</a>.</p>
+</div>
+
+<script>
+  function initVideo(embed: HTMLElement) {
+    if (embed.dataset.loaded === 'true') return;
+    const id = embed.dataset.videoId;
+    const title = embed.dataset.videoTitle ?? 'Видео упражнения';
+    const button = embed.querySelector<HTMLButtonElement>('[data-video-play]');
+    if (!id || !button) return;
+    embed.dataset.loaded = 'true';
+    const frame = document.createElement('div');
+    frame.className = 'video-frame';
+    const iframe = document.createElement('iframe');
+    iframe.src = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(id)}?autoplay=1&rel=0&modestbranding=1&playsinline=1`;
+    iframe.title = title;
+    iframe.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
+    iframe.referrerPolicy = 'strict-origin-when-cross-origin';
+    iframe.allowFullscreen = true;
+    iframe.loading = 'eager';
+    frame.appendChild(iframe);
+    button.replaceWith(frame);
+    embed.classList.add('is-loaded');
+  }
+
+  document.querySelectorAll<HTMLElement>('[data-video-id]').forEach((embed) => {
+    embed.querySelector('[data-video-play]')?.addEventListener('click', () => initVideo(embed));
+  });
+</script>

@@ -1,0 +1,41 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ProgramBuilder from '../components/ProgramBuilder';
+import Icon from '../components/Icon.astro';
+
+const catalog = (await getCollection('exercises'))
+  .sort((a, b) => a.data.name.localeCompare(b.data.name, 'ru'))
+  .map((entry) => ({ slug: entry.id, name: entry.data.name, muscleGroup: entry.data.muscleGroup, places: entry.data.places }));
+---
+
+<BaseLayout title="Конструктор программ" description="Соберите тренировочную программу из шаблонов фулбоди, верх/низ или push/pull/legs: подходы, повторения, отдых. Данные хранятся локально.">
+  <div class="page-intro">
+    <div class="container">
+      <p class="eyebrow eyebrow--red">Тренировки</p>
+      <h1>Конструктор программ</h1>
+      <p class="page-intro__lead">
+        Готовые шаблоны для зала и дома, которые можно перекроить под себя: упражнения, подходы,
+        повторения и отдых. Сохраните программу, назначьте активной — и дневник подставит её дни.
+      </p>
+      <div class="chip-row" style="margin-top: 16px">
+        <span class="chip chip--red">3 шаблона</span>
+        <span class="chip">Локальное хранение</span>
+        <span class="chip chip--blue">Без регистрации</span>
+      </div>
+    </div>
+  </div>
+  <div class="page-body">
+    <div class="container">
+      <ProgramBuilder catalog={catalog} client:load />
+      <div class="callout callout--yellow" style="margin-top: 24px">
+        <div class="callout__title"><Icon name="alert" size={14} /> Перед стартом</div>
+        <p>
+          Шаблоны — общие ориентиры, а не индивидуальная программа. Если у вас есть заболевания,
+          травмы, беременность или вы возвращаетесь к тренировкам после перерыва, обсудите нагрузку
+          с врачом или квалифицированным тренером. Начинайте с комфортных весов и осваивайте технику.
+        </p>
+      </div>
+    </div>
+  </div>
+</BaseLayout>

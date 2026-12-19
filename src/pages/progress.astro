@@ -1,0 +1,22 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ProgressDashboard from '../components/ProgressDashboard';
+---
+
+<BaseLayout title="Мой прогресс" description="Локальный дашборд: объём тренировок по неделям, личные рекорды, активная программа, вес тела, экспорт и импорт данных.">
+  <div class="page-intro">
+    <div class="container">
+      <p class="eyebrow eyebrow--yellow">Прогресс</p>
+      <h1>Мой прогресс</h1>
+      <p class="page-intro__lead">
+        Сводка по вашим тренировкам: объём по неделям, личные рекорды, активная программа и вес тела.
+        Здесь же — резервная копия данных.
+      </p>
+    </div>
+  </div>
+  <div class="page-body">
+    <div class="container">
+      <ProgressDashboard client:load />
+    </div>
+  </div>
+</BaseLayout>

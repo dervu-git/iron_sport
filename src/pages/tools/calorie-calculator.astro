@@ -1,0 +1,24 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ToolsNav from '../../components/ToolsNav.astro';
+import CalorieCalculator from '../../components/tools/CalorieCalculator';
+---
+
+<BaseLayout title="Калькулятор КБЖУ" description="Расчёт суточной калорийности по формуле Миффлина — Сан Жеора и диапазонов белков, жиров и углеводов для тренировок.">
+  <div class="page-intro">
+    <div class="container">
+      <p class="eyebrow eyebrow--yellow">Питание</p>
+      <h1>Калькулятор КБЖУ</h1>
+      <p class="page-intro__lead">
+        Оценка суточного расхода по формуле Миффлина — Сан Жеора и диапазоны БЖУ для вашей цели.
+        Результат — отправная точка, которую вы проверите динамикой веса за несколько недель.
+      </p>
+      <ToolsNav current="/tools/calorie-calculator/" />
+    </div>
+  </div>
+  <div class="page-body">
+    <div class="container">
+      <CalorieCalculator client:load />
+    </div>
+  </div>
+</BaseLayout>

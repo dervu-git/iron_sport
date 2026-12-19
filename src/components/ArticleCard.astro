@@ -1,0 +1,30 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { CATEGORY_META } from '../data/taxonomy';
+import { formatDate } from '../lib/format';
+import { articlePath } from '../lib/content';
+
+interface Props {
+  entry: CollectionEntry<'articles'>;
+  showCategory?: boolean;
+}
+
+const { entry, showCategory = true } = Astro.props;
+const meta = CATEGORY_META[entry.data.category];
+const url = articlePath(entry);
+const date = entry.data.updatedAt ?? entry.data.publishedAt;
+---
+
+<a class={`article-card accent-${meta.accent}`} href={url}>
+  <div class="article-card__meta">
+    {showCategory && <span>{meta.label}</span>}
+    {showCategory && <span class="dot" aria-hidden="true"></span>}
+    <span>{formatDate(date)}</span>
+  </div>
+  <h3 class="article-card__title">{entry.data.title}</h3>
+  <p class="article-card__text">{entry.data.description}</p>
+  <div class="article-card__foot">
+    <span>{entry.data.keyPoints.length} тезисов</span>
+    <span class="article-card__read">Читать →</span>
+  </div>
+</a>

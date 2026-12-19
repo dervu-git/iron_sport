@@ -1,0 +1,24 @@
+---
+interface Props {
+  current: string;
+}
+
+const { current } = Astro.props;
+const links = [
+  { href: '/tools/', label: 'Все инструменты' },
+  { href: '/tools/one-rep-max/', label: '1ПМ' },
+  { href: '/tools/plate-calculator/', label: 'Блины' },
+  { href: '/tools/rest-timer/', label: 'Таймер отдыха' },
+  { href: '/tools/calorie-calculator/', label: 'КБЖУ' },
+];
+---
+
+<nav class="tools-nav" aria-label="Инструменты">
+  {
+    links.map((link) => (
+      <a href={link.href} class:list={['tools-nav__link', { 'is-active': current === link.href }]} aria-current={current === link.href ? 'page' : undefined}>
+        {link.label}
+      </a>
+    ))
+  }
+</nav>

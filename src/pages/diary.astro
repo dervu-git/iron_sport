@@ -1,0 +1,32 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Diary from '../components/Diary';
+
+const catalog = (await getCollection('exercises'))
+  .sort((a, b) => a.data.name.localeCompare(b.data.name, 'ru'))
+  .map((entry) => ({ slug: entry.id, name: entry.data.name, muscleGroup: entry.data.muscleGroup, equipment: entry.data.equipment }));
+---
+
+<BaseLayout title="Дневник тренировок" description="Записывайте подходы, вес, повторения и RPE. Дневник считает объём, хранит историю и личные рекорды локально в браузере.">
+  <div class="page-intro">
+    <div class="container">
+      <p class="eyebrow eyebrow--red">Тренировки</p>
+      <h1>Дневник</h1>
+      <p class="page-intro__lead">
+        Фиксируйте подходы, вес и повторения — без блокнота и таблиц. Дневник считает объём и
+        подсказывает личные рекорды. Всё хранится в вашем браузере.
+      </p>
+      <div class="chip-row" style="margin-top: 16px">
+        <span class="chip">Подходы · вес · повторы · RPE</span>
+        <span class="chip chip--yellow">Объём и рекорды</span>
+        <span class="chip chip--blue">Данные локально</span>
+      </div>
+    </div>
+  </div>
+  <div class="page-body">
+    <div class="container">
+      <Diary catalog={catalog} client:load />
+    </div>
+  </div>
+</BaseLayout>

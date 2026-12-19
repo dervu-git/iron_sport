@@ -1,0 +1,48 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import RecipeCatalog from '../../components/RecipeCatalog';
+
+const recipes = (await getCollection('recipes'))
+  .sort((a, b) => a.data.title.localeCompare(b.data.title, 'ru'))
+  .map((entry) => ({
+    slug: entry.id,
+    title: entry.data.title,
+    summary: entry.data.summary,
+    goal: entry.data.goal,
+    meal: entry.data.meal,
+    servings: entry.data.servings,
+    timeMinutes: entry.data.timeMinutes,
+    kcal: entry.data.kcal,
+    protein: entry.data.protein,
+    fat: entry.data.fat,
+    carbs: entry.data.carbs,
+    tags: entry.data.tags,
+  }));
+---
+
+<BaseLayout
+  title="Рецепты"
+  description="Рецепты для набора массы, сушки и поддержания: состав, шаги приготовления и рассчитанные КБЖУ на порцию."
+>
+  <div class="page-intro">
+    <div class="container">
+      <p class="eyebrow eyebrow--yellow">Питание</p>
+      <h1>Рецепты</h1>
+      <p class="page-intro__lead">
+        Простые блюда из доступных продуктов с рассчитанными КБЖУ на порцию. Цифры примерные —
+        зависят от конкретных продуктов и способа приготовления.
+      </p>
+    </div>
+  </div>
+
+  <div class="page-body">
+    <div class="container">
+      {recipes.length > 0 ? (
+        <RecipeCatalog recipes={recipes} client:load />
+      ) : (
+        <div class="empty-state">Рецепты готовятся.</div>
+      )}
+    </div>
+  </div>
+</BaseLayout>

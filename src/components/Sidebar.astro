@@ -1,0 +1,69 @@
+---
+import { NAV } from '../data/taxonomy';
+import Icon from './Icon.astro';
+
+interface Props {
+  currentPath: string;
+}
+
+const { currentPath } = Astro.props;
+const normalized = currentPath.endsWith('/') ? currentPath : `${currentPath}/`;
+
+function isActive(href: string): boolean {
+  if (href === '/') return normalized === '/';
+  return normalized === href || normalized.startsWith(href);
+}
+---
+
+<aside class="sidebar" id="sidebar" aria-label="Основная навигация">
+  <div class="sidebar__head">
+    <div class="sidebar__head-row">
+      <a href="/" class="logo" aria-label="IRON.SPORT — на главную">
+        IRON<span class="logo__slash">/</span>SPORT
+      </a>
+      <button class="sidebar__close" id="nav-close" type="button" aria-label="Закрыть меню">
+        <Icon name="close" size={18} />
+      </button>
+    </div>
+    <div class="logo__sub">Бодибилдинг · наука · прогресс</div>
+  </div>
+
+  <div class="sidebar__search">
+    <button class="search-trigger" type="button" data-search-open aria-label="Открыть поиск по сайту">
+      <Icon name="search" size={16} />
+      <span>Поиск по сайту</span>
+      <kbd>Ctrl K</kbd>
+    </button>
+  </div>
+
+  <nav class="sidebar__nav" aria-label="Разделы сайта">
+    {
+      NAV.map((group) => (
+        <div class="nav-group">
+          {group.title && <div class="nav-group__title">{group.title}</div>}
+          <div class="nav-group__items">
+            {group.items.map((item) => (
+              <a
+                href={item.href}
+                class:list={['nav-link', { 'is-active': isActive(item.href) }]}
+                aria-current={isActive(item.href) ? 'page' : undefined}
+              >
+                {item.icon && <Icon name={item.icon} size={17} />}
+                <span>{item.label}</span>
+              </a>
+            ))}
+          </div>
+        </div>
+      ))
+    }
+  </nav>
+
+  <div class="sidebar__foot">
+    <div class="sidebar__status">
+      <span>Прогресс, программы и дневник хранятся только в вашем браузере.</span>
+    </div>
+    <div class="sidebar__stripe" aria-hidden="true"></div>
+  </div>
+</aside>
+
+<button class="nav-overlay" id="nav-overlay" type="button" aria-label="Закрыть меню" tabindex="-1"></button>

@@ -1,0 +1,24 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ToolsNav from '../../components/ToolsNav.astro';
+import RestTimer from '../../components/tools/RestTimer';
+---
+
+<BaseLayout title="Таймер отдыха" description="Таймер отдыха между подходами: пресеты, свой интервал, звуковой сигнал и вибрация. Работает офлайн.">
+  <div class="page-intro">
+    <div class="container">
+      <p class="eyebrow eyebrow--red">Инструменты</p>
+      <h1>Таймер отдыха</h1>
+      <p class="page-intro__lead">
+        Отсчёт между подходами по системным часам: не сбивается при переключении вкладок. Со звуком,
+        вибрацией и настраиваемым интервалом.
+      </p>
+      <ToolsNav current="/tools/rest-timer/" />
+    </div>
+  </div>
+  <div class="page-body">
+    <div class="container">
+      <RestTimer client:load />
+    </div>
+  </div>
+</BaseLayout>

@@ -1,0 +1,22 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout title="Страница не найдена" description="Такой страницы нет или она была перемещена." noindex>
+  <div class="error-page">
+    <div class="container">
+      <p class="eyebrow eyebrow--red">Ошибка 404</p>
+      <div class="error-page__code">404</div>
+      <h1>Штанга не найдена</h1>
+      <p>
+        Такой страницы нет: возможно, ссылка устарела или в адресе опечатка. Начните с главной или
+        откройте один из разделов ниже.
+      </p>
+      <div class="btn-row" style="margin-top: 24px">
+        <a class="btn btn--lg" href="/">На главную</a>
+        <a class="btn btn--ghost btn--lg" href="/exercises/">Упражнения</a>
+        <a class="btn btn--ghost btn--lg" href="/hormones/">Гормоны</a>
+      </div>
+    </div>
+  </div>
+</BaseLayout>

@@ -1,0 +1,113 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ArticleCard from '../../components/ArticleCard.astro';
+import Icon from '../../components/Icon.astro';
+import { HUBS, HUB_ORDER, CATEGORY_META, hubForCategory, type HubSlug, type ArticleCategory } from '../../data/taxonomy';
+import { sortByDate } from '../../lib/content';
+import { declension, formatDate } from '../../lib/format';
+
+export async function getStaticPaths() {
+  return HUB_ORDER.map((hub) => ({ params: { hub }, props: { hub } }));
+}
+
+interface Props {
+  hub: HubSlug;
+}
+
+const { hub } = Astro.props;
+const meta = HUBS[hub];
+const all = await getCollection('articles');
+const entries = sortByDate(all.filter((entry) => hubForCategory(entry.data.category) === hub));
+
+const groups = meta.categories.map((category: ArticleCategory) => ({
+  category,
+  meta: CATEGORY_META[category],
+  entries: entries.filter((entry) => entry.data.category === category),
+}));
+
+const totalSources = entries.reduce((sum, entry) => sum + entry.data.sources.length, 0);
+const lastUpdated = entries.reduce<Date | null>((latest, entry) => {
+  const date = entry.data.updatedAt ?? entry.data.publishedAt;
+  return !latest || date > latest ? date : latest;
+}, null);
+---
+
+<BaseLayout title={meta.title} description={meta.description}>
+  <div class={`hub-hero accent-${meta.accent}`}>
+    <div class="container">
+      <div class="hub-hero__grid">
+        <div>
+          <p class={`eyebrow eyebrow--${meta.accent}`}>{meta.eyebrow}</p>
+          <h1>{meta.title}</h1>
+          <p class="hub-hero__lead">{meta.lead}</p>
+          <p class="hub-hero__desc">{meta.description}</p>
+        </div>
+
+        <aside class="hub-hero__panel" aria-label="Статистика раздела">
+          <div class="hub-hero__panel-num">{String(entries.length).padStart(2, '0')}</div>
+          <dl>
+            <dt>Материалов</dt>
+            <dd>{entries.length}</dd>
+            <dt>Источников</dt>
+            <dd>{totalSources}</dd>
+            <dt>Обновлено</dt>
+            <dd>{lastUpdated ? formatDate(lastUpdated) : '—'}</dd>
+            <dt>Формат</dt>
+            <dd>Обзоры</dd>
+          </dl>
+        </aside>
+      </div>
+
+      {meta.note && (
+        <div class="hub-note callout callout--yellow">
+          <div class="callout__title">
+            <Icon name="alert" size={14} />
+            Важно
+          </div>
+          <p>{meta.note}</p>
+        </div>
+      )}
+    </div>
+  </div>
+
+  <section class="section hub-articles">
+    <div class="container">
+      {
+        groups.map((group) => (
+          <div class="article-group">
+            <div class="article-group__head">
+              <h2>{group.meta.label}</h2>
+              <span class="article-group__count">
+                {group.entries.length} {declension(group.entries.length, ['материал', 'материала', 'материалов'])}
+              </span>
+            </div>
+            {group.entries.length > 0 ? (
+              <div class="grid grid--3">
+                {group.entries.map((entry) => (
+                  <ArticleCard entry={entry} showCategory={false} />
+                ))}
+              </div>
+            ) : (
+              <div class="empty-state">
+                Материалы этого блока в работе. Пока загляните в соседние разделы базы знаний.
+              </div>
+            )}
+          </div>
+        ))
+      }
+
+      <div class="cta-band" style="margin-top: clamp(34px, 4vw, 54px)">
+        <div>
+          <p class="mono-label" style="margin-bottom: 8px">Следующий шаг</p>
+          <h2>Применить знания</h2>
+          <p>Разберите технику в библиотеке упражнений или соберите программу под свою цель.</p>
+        </div>
+        <div class="btn-row">
+          <a class="btn" href="/exercises/">Упражнения</a>
+          <a class="btn btn--ghost" href="/program-builder/">Конструктор программ</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

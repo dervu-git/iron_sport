@@ -1,0 +1,24 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ToolsNav from '../../components/ToolsNav.astro';
+import PlateCalculator from '../../components/tools/PlateCalculator';
+---
+
+<BaseLayout title="Калькулятор блинов" description="Подберите блины на штангу под нужный вес с учётом грифа и наличия пар в зале.">
+  <div class="page-intro">
+    <div class="container">
+      <p class="eyebrow eyebrow--red">Инструменты</p>
+      <h1>Калькулятор блинов</h1>
+      <p class="page-intro__lead">
+        Введите нужный вес, выберите гриф и отметьте, какие пары блинов есть в зале. Калькулятор
+        покажет раскладку на каждую сторону и предупредит, если вес не собрать из доступных блинов.
+      </p>
+      <ToolsNav current="/tools/plate-calculator/" />
+    </div>
+  </div>
+  <div class="page-body">
+    <div class="container">
+      <PlateCalculator client:load />
+    </div>
+  </div>
+</BaseLayout>
