@@ -313,15 +313,20 @@ describe('Запуск сайта: домен, документы и депло�
     }
   });
 
-  it('workflow деплоя собирает сайт и загружает dist/ по FTP, пароль берётся только из секретов', () => {
+  it('workflow деплоя собирает сайт и загружает dist/ по FTP через lftp, пароль берётся только из секретов', () => {
     const workflow = readFileSync(join(ROOT, '.github', 'workflows', 'deploy.yml'), 'utf8');
     expect(workflow).toContain('npm ci');
     expect(workflow).toContain('npm run check');
     expect(workflow).toContain('npm test');
     expect(workflow).toContain('npm run build');
-    expect(workflow).toContain('SamKirkland/FTP-Deploy-Action@v4.4.0');
-    expect(workflow).toContain('local-dir: ./dist/');
-    const passwordLine = workflow.split('\n').find((line) => line.trim().startsWith('password:'));
-    expect(passwordLine?.trim()).toBe('password: ${{ secrets.FTP_PASSWORD }}');
+    expect(workflow).toContain('apt-get install -y -qq lftp');
+    expect(workflow).toContain('mirror -R --delete');
+    expect(workflow).toContain('./dist/');
+    expect(workflow).toContain('secrets.FTP_SERVER');
+    expect(workflow).toContain('secrets.FTP_USERNAME');
+    expect(workflow).toContain('secrets.FTP_PASSWORD');
+    expect(workflow).toContain('secrets.FTP_SERVER_DIR');
+    const passwordLine = workflow.split('\n').find((line) => line.trim().startsWith('FTP_PASSWORD:'));
+    expect(passwordLine?.trim()).toBe('FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}');
   });
 });

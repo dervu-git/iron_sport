@@ -42,15 +42,33 @@ jobs:
       - name: Verify built output
         run: npm run qa:dist
 
+      - name: Install lftp
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq lftp
+
       - name: Deploy dist via FTP
-        uses: SamKirkland/FTP-Deploy-Action@v4.4.0
-        with:
-          server: ${{ secrets.FTP_SERVER }}
-          username: ${{ secrets.FTP_USERNAME }}
-          password: ${{ secrets.FTP_PASSWORD }}
-          port: ${{ secrets.FTP_PORT || '21' }}
-          protocol: ${{ vars.FTP_PROTOCOL || 'ftps' }}
-          security: ${{ vars.FTP_SECURITY || 'strict' }}
-          local-dir: ./dist/
-          server-dir: ${{ secrets.FTP_SERVER_DIR }}
-          log-level: standard
+        env:
+          FTP_SERVER: ${{ secrets.FTP_SERVER }}
+          FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
+          FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+          FTP_SERVER_DIR: ${{ secrets.FTP_SERVER_DIR }}
+          FTP_PROTOCOL: ${{ vars.FTP_PROTOCOL || 'ftps' }}
+          FTP_SECURITY: ${{ vars.FTP_SECURITY || 'strict' }}
+        run: |
+          if [ "$FTP_PROTOCOL" = "ftp" ]; then
+            SSL_OPTIONS="set ftp:ssl-allow no;"
+          elif [ "$FTP_SECURITY" = "loose" ]; then
+            SSL_OPTIONS="set ftp:ssl-force yes; set ftp:ssl-protect-data yes; set ssl:verify-certificate no;"
+          else
+            SSL_OPTIONS="set ftp:ssl-force yes; set ftp:ssl-protect-data yes; set ssl:verify-certificate yes;"
+          fi
+
+          lftp -c "
+            set ftp:passive-mode yes;
+            set net:max-retries 3;
+            set net:timeout 20;
+            $SSL_OPTIONS
+            open -u \"$FTP_USERNAME\",\"$FTP_PASSWORD\" -p 21 \"ftp://$FTP_SERVER\";
+            cd \"$FTP_SERVER_DIR\";
+            mirror -R --delete --verbose=1 ./dist/ ./;
+            put -O . ./dist/.htaccess;
+          "
