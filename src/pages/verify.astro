@@ -1,0 +1,24 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+const code = '1390cy088jw3rmfa';
+---
+
+<BaseLayout
+  title="Подтверждение прав"
+  description="Служебная страница подтверждения прав на сайт sport.h1n.ru."
+  noindex
+>
+  <div class="page-intro">
+    <div class="container">
+      <p class="eyebrow eyebrow--blue">Служебная страница</p>
+      <h1>Подтверждение прав</h1>
+      <p class="page-intro__lead">
+        Код подтверждения прав на сайт sport.h1n.ru:
+      </p>
+      <p style="margin-top: 18px; font-family: var(--font-mono); font-size: 1.3rem; letter-spacing: 0.04em; color: var(--text)">
+        <code>{code}</code>
+      </p>
+    </div>
+  </div>
+</BaseLayout>

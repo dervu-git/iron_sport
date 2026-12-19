@@ -8,7 +8,7 @@ import sitemap from '@astrojs/sitemap';
 export default defineConfig({
   site: 'https://sport.h1n.ru',
   trailingSlash: 'always',
-  integrations: [react(), sitemap()],
+  integrations: [react(), sitemap({ filter: (page) => !page.includes('/verify/') })],
   prefetch: { prefetchAll: true, defaultStrategy: 'viewport' },
   markdown: {
     shikiConfig: {
