@@ -221,7 +221,7 @@ describe('Контент: статьи', () => {
     }
   });
 
-  it('даты статей распределены по редакционному календарю: 2–18 декабря 2026, без «одного дня»', () => {
+  it('даты статей распределены по редакционному календарю: 2–24 декабря 2026, без «одного дня»', () => {
     const dates = articles.map((article) => {
       const match = /^(\d{4}-\d{2}-\d{2})/m.exec(String(article.data.publishedAt));
       return match ? match[1] : '';
@@ -229,14 +229,15 @@ describe('Контент: статьи', () => {
     for (const article of articles) {
       const published = String(article.data.publishedAt).match(/^\d{4}-\d{2}-\d{2}/)?.[0] ?? '';
       const updated = article.data.updatedAt ? String(article.data.updatedAt).match(/^\d{4}-\d{2}-\d{2}/)?.[0] ?? '' : '';
-      expect(published >= '2026-12-02' && published <= '2026-12-18', `${article.slug}: publishedAt=${published}`).toBe(true);
+      expect(published >= '2026-12-02' && published <= '2026-12-24', `${article.slug}: publishedAt=${published}`).toBe(true);
       expect(updated, `${article.slug}: updatedAt`).toBe(published);
     }
     const unique = new Set(dates);
-    expect(unique.size, 'слишком мало разных дат').toBe(17);
+    expect(unique.size, 'слишком мало разных дат').toBe(18);
     expect(unique.has('2026-12-02'), 'нет статьи за 2 декабря').toBe(true);
     expect(unique.has('2026-12-18'), 'нет статьи за 18 декабря').toBe(true);
-    // На каждый день — одна или две статьи (32 статьи на 17 дней).
+    expect(unique.has('2026-12-24'), 'нет статьи за 24 декабря').toBe(true);
+    // На каждый день — одна или две статьи (32 статьи на 18 дней).
     const counts = new Map<string, number>();
     for (const date of dates) counts.set(date, (counts.get(date) ?? 0) + 1);
     for (const [date, count] of counts) expect(count, `${date}: статей ${count}`).toBeLessThanOrEqual(2);
