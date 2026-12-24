@@ -69,6 +69,10 @@ jobs:
             $SSL_OPTIONS
             open -u \"$FTP_USERNAME\",\"$FTP_PASSWORD\" -p 21 \"ftp://$FTP_SERVER\";
             cd \"$FTP_SERVER_DIR\";
-            mirror -R --delete --parallel=4 --verbose=1 ./dist/ ./;
+            mkdir -p _astro;
+            cd _astro;
+            mirror -R --parallel=4 --verbose=1 ./dist/_astro/ ./;
+            cd -;
+            mirror -R --delete --parallel=4 --verbose=1 --exclude-glob _astro/ ./dist/ ./;
             put -O . ./dist/.htaccess;
           "

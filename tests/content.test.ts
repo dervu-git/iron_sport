@@ -322,6 +322,9 @@ describe('Запуск сайта: домен, документы и депло�
     expect(workflow).toContain('npm run build');
     expect(workflow).toContain('apt-get install -y -qq lftp');
     expect(workflow).toContain('mirror -R --delete');
+    expect(workflow).toContain('--exclude-glob _astro/');
+    expect(workflow).toContain('mkdir -p _astro');
+    expect(workflow).toContain('./dist/_astro/ ./');
     expect(workflow).toContain('./dist/');
     expect(workflow).toContain('secrets.FTP_SERVER');
     expect(workflow).toContain('secrets.FTP_USERNAME');
