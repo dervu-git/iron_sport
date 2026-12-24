@@ -3,16 +3,15 @@ import { AD_CREATIVES, YANDEX_PLUS_AD } from '../data/ads';
 
 interface Props {
   id: string;
-  variant?: 'wide' | 'cta';
   class?: string;
 }
 
-const { id, variant = 'wide', class: className } = Astro.props;
+const { id, class: className } = Astro.props;
 const infoId = `ad-${id}-info`;
 ---
 
-<aside class:list={['ad-slot', `ad-slot--${variant}`, className]} aria-label="Реклама" data-ad-slot={id}>
-  <div class:list={['ad-banner', `ad-banner--${variant}`]} data-ad data-ad-variant={variant}>
+<aside class:list={['ad-slot', className]} aria-label="Реклама" data-ad-slot={id}>
+  <div class="ad-banner" data-ad>
     <a
       class="ad-banner__link"
       href={YANDEX_PLUS_AD.href}
@@ -20,42 +19,19 @@ const infoId = `ad-${id}-info`;
       rel="sponsored noopener noreferrer"
       aria-label={`${YANDEX_PLUS_AD.title}. Реклама`}
     >
-      {
-        variant === 'wide' ? (
-          <picture>
-            <source media={AD_CREATIVES.wide728.media} srcset={AD_CREATIVES.wide728.src} width={AD_CREATIVES.wide728.width} height={AD_CREATIVES.wide728.height} />
-            <source media={AD_CREATIVES.wide600.media} srcset={AD_CREATIVES.wide600.src} width={AD_CREATIVES.wide600.width} height={AD_CREATIVES.wide600.height} />
-            <img
-              class="ad-banner__img"
-              src={AD_CREATIVES.compact468.src}
-              alt=""
-              width={AD_CREATIVES.compact468.width}
-              height={AD_CREATIVES.compact468.height}
-              loading="lazy"
-              decoding="async"
-            />
-          </picture>
-        ) : (
-          <img
-            class="ad-banner__img"
-            src={AD_CREATIVES.cta600.src}
-            alt=""
-            width={AD_CREATIVES.cta600.width}
-            height={AD_CREATIVES.cta600.height}
-            loading="lazy"
-            decoding="async"
-          />
-        )
-      }
-
-      {
-        variant === 'cta' && (
-          <span class="ad-banner__cta-wrap" aria-hidden="true">
-            <span class="ad-banner__cta">Оформить</span>
-            <span class="ad-banner__age">18+ · Реклама</span>
-          </span>
-        )
-      }
+      <picture>
+        <source media={AD_CREATIVES.wide728.media} srcset={AD_CREATIVES.wide728.src} width={AD_CREATIVES.wide728.width} height={AD_CREATIVES.wide728.height} />
+        <source media={AD_CREATIVES.wide600.media} srcset={AD_CREATIVES.wide600.src} width={AD_CREATIVES.wide600.width} height={AD_CREATIVES.wide600.height} />
+        <img
+          class="ad-banner__img"
+          src={AD_CREATIVES.compact468.src}
+          alt=""
+          width={AD_CREATIVES.compact468.width}
+          height={AD_CREATIVES.compact468.height}
+          loading="lazy"
+          decoding="async"
+        />
+      </picture>
     </a>
 
     <button

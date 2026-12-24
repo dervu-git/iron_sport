@@ -2120,19 +2120,15 @@
 }
 
 @media (min-width: 520px) {
-  .ad-banner--wide {
+  .ad-banner {
     width: 600px;
   }
 }
 
 @media (min-width: 1120px) {
-  .ad-banner--wide {
+  .ad-banner {
     width: 728px;
   }
-}
-
-.ad-banner--cta {
-  width: 600px;
 }
 
 .ad-banner__link {
@@ -2202,54 +2198,6 @@
   display: block;
   width: 70%;
   height: 70%;
-}
-
-.ad-banner__cta-wrap {
-  position: absolute;
-  top: 50%;
-  right: 8%;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 0.35em;
-  font-size: 15px;
-  font-size: clamp(9px, 2.5cqw, 15px);
-  line-height: 1;
-  text-align: center;
-  pointer-events: none;
-  transform: translateY(-50%);
-}
-
-.ad-banner__cta {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  padding: 0.62em 1.55em;
-  border-radius: 999px;
-  background: #005bff;
-  color: #fff;
-  font-family: var(--font-body);
-  font-size: 1em;
-  font-weight: 700;
-  line-height: 1;
-  letter-spacing: 0.01em;
-  white-space: nowrap;
-  box-shadow: 0 6px 18px rgba(0, 91, 255, 0.35);
-  transition: background-color 0.15s, box-shadow 0.15s;
-}
-
-.ad-banner__link:hover .ad-banner__cta {
-  background: #0a66ff;
-  box-shadow: 0 8px 22px rgba(0, 91, 255, 0.5);
-}
-
-.ad-banner__age {
-  color: rgba(255, 255, 255, 0.72);
-  font-family: var(--font-body);
-  font-size: 0.5em;
-  line-height: 1;
-  letter-spacing: 0.02em;
-  white-space: nowrap;
 }
 
 .ad-banner__info {

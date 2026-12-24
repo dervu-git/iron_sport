@@ -360,11 +360,12 @@ describe('Запуск сайта: домен, документы и депло�
     expect(banner).toContain('target="_blank"');
     expect(banner).toContain('aria-label="Информация о рекламе"');
     expect(banner).toContain('aria-expanded="false"');
-    expect(banner).toContain('Оформить');
-    expect(banner).toContain('18+ · Реклама');
     expect(banner).toContain('data-ad-toggle');
     expect(banner).toContain('data-ad-info');
     expect(banner).toContain('data-ad-close');
+    expect(banner).not.toContain('Оформить');
+    expect(banner).not.toContain('ad-banner__cta');
+    expect(existsSync(join(ROOT, 'public', 'ads', 'yandex-plus-600x90-cta.png'))).toBe(false);
   });
 
   it('баннеры подключены на контентных страницах и не подключены на служебных и рабочих', () => {

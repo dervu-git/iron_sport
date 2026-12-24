@@ -36,9 +36,4 @@ export const AD_CREATIVES = {
     width: 468,
     height: 60,
   },
-  cta600: {
-    src: '/ads/yandex-plus-600x90-cta.png',
-    width: 600,
-    height: 90,
-  },
 } as const satisfies Record<string, AdCreative>;
