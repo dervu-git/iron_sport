@@ -51,7 +51,11 @@ function pathFromFile(rel) {
 }
 
 const EXPECTED_NOINDEX = new Set(['/diary/', '/progress/', '/404.html']);
-const htmlFiles = walk(dist).filter((file) => file.endsWith('.html'));
+const VERIFICATION_FILE = /^(?:google[0-9a-f]+|yandex_[0-9a-f]+)\.html$/i;
+// Файлы подтверждения прав поисковиков (Google/Yandex) — служебные, не страницы сайта.
+const htmlFiles = walk(dist).filter(
+  (file) => file.endsWith('.html') && !VERIFICATION_FILE.test(file.split(/[\\/]/).pop() ?? ''),
+);
 const titles = new Map();
 const descriptions = new Map();
 const indexablePaths = new Set();
