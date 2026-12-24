@@ -1,0 +1,144 @@
+---
+import { AD_CREATIVES, YANDEX_PLUS_AD } from '../data/ads';
+
+interface Props {
+  id: string;
+  variant?: 'wide' | 'cta';
+  class?: string;
+}
+
+const { id, variant = 'wide', class: className } = Astro.props;
+const infoId = `ad-${id}-info`;
+---
+
+<aside class:list={['ad-slot', `ad-slot--${variant}`, className]} aria-label="Реклама" data-ad-slot={id}>
+  <div class:list={['ad-banner', `ad-banner--${variant}`]} data-ad data-ad-variant={variant}>
+    <a
+      class="ad-banner__link"
+      href={YANDEX_PLUS_AD.href}
+      target="_blank"
+      rel="sponsored noopener noreferrer"
+      aria-label={`${YANDEX_PLUS_AD.title}. Реклама`}
+    >
+      {
+        variant === 'wide' ? (
+          <picture>
+            <source media={AD_CREATIVES.wide728.media} srcset={AD_CREATIVES.wide728.src} width={AD_CREATIVES.wide728.width} height={AD_CREATIVES.wide728.height} />
+            <source media={AD_CREATIVES.wide600.media} srcset={AD_CREATIVES.wide600.src} width={AD_CREATIVES.wide600.width} height={AD_CREATIVES.wide600.height} />
+            <img
+              class="ad-banner__img"
+              src={AD_CREATIVES.compact468.src}
+              alt=""
+              width={AD_CREATIVES.compact468.width}
+              height={AD_CREATIVES.compact468.height}
+              loading="lazy"
+              decoding="async"
+            />
+          </picture>
+        ) : (
+          <img
+            class="ad-banner__img"
+            src={AD_CREATIVES.cta600.src}
+            alt=""
+            width={AD_CREATIVES.cta600.width}
+            height={AD_CREATIVES.cta600.height}
+            loading="lazy"
+            decoding="async"
+          />
+        )
+      }
+
+      {
+        variant === 'cta' && (
+          <span class="ad-banner__cta-wrap" aria-hidden="true">
+            <span class="ad-banner__cta">Оформить</span>
+            <span class="ad-banner__age">18+ · Реклама</span>
+          </span>
+        )
+      }
+    </a>
+
+    <button
+      class="ad-banner__more"
+      type="button"
+      aria-label="Информация о рекламе"
+      aria-haspopup="dialog"
+      aria-expanded="false"
+      aria-controls={infoId}
+      data-ad-toggle
+    >
+      <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+        <circle cx="5" cy="12" r="2.1" fill="currentColor"></circle>
+        <circle cx="12" cy="12" r="2.1" fill="currentColor"></circle>
+        <circle cx="19" cy="12" r="2.1" fill="currentColor"></circle>
+      </svg>
+    </button>
+
+    <div class="ad-banner__info" id={infoId} role="dialog" aria-label="Информация о рекламе" hidden data-ad-info>
+      <div class="ad-banner__info-head">
+        <span class="ad-banner__info-title">Реклама</span>
+        <button class="ad-banner__close" type="button" aria-label="Закрыть информацию о рекламе" data-ad-close>
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path>
+          </svg>
+        </button>
+      </div>
+      <p class="ad-banner__info-advertiser">{YANDEX_PLUS_AD.advertiser}</p>
+      <p class="ad-banner__info-inn">ИНН: {YANDEX_PLUS_AD.inn}</p>
+      <p class="ad-banner__info-erid">erid: {YANDEX_PLUS_AD.erid}</p>
+    </div>
+  </div>
+</aside>
+
+<script>
+  const setAdOpen = (banner: HTMLElement, open: boolean) => {
+    const toggle = banner.querySelector<HTMLButtonElement>('[data-ad-toggle]');
+    const info = banner.querySelector<HTMLElement>('[data-ad-info]');
+    if (!toggle || !info) return;
+    toggle.setAttribute('aria-expanded', String(open));
+    info.hidden = !open;
+    banner.classList.toggle('is-open', open);
+  };
+
+  if (!document.documentElement.dataset.adScript) {
+    document.documentElement.dataset.adScript = 'true';
+
+    document.addEventListener('click', (event) => {
+      const target = event.target as Element | null;
+      if (!target) return;
+
+      const toggle = target.closest<HTMLButtonElement>('[data-ad-toggle]');
+      if (toggle) {
+        const banner = toggle.closest<HTMLElement>('[data-ad]');
+        if (!banner) return;
+        const isOpen = toggle.getAttribute('aria-expanded') === 'true';
+        for (const openBanner of document.querySelectorAll<HTMLElement>('[data-ad].is-open')) {
+          if (openBanner !== banner) setAdOpen(openBanner, false);
+        }
+        setAdOpen(banner, !isOpen);
+        return;
+      }
+
+      const closeBtn = target.closest<HTMLButtonElement>('[data-ad-close]');
+      if (closeBtn) {
+        const banner = closeBtn.closest<HTMLElement>('[data-ad]');
+        if (!banner) return;
+        setAdOpen(banner, false);
+        banner.querySelector<HTMLButtonElement>('[data-ad-toggle]')?.focus();
+        return;
+      }
+
+      for (const banner of document.querySelectorAll<HTMLElement>('[data-ad].is-open')) {
+        if (!banner.contains(target)) setAdOpen(banner, false);
+      }
+    });
+
+    document.addEventListener('keydown', (event) => {
+      if (event.key !== 'Escape') return;
+      const openBanner = document.querySelector<HTMLElement>('[data-ad].is-open');
+      if (!openBanner) return;
+      setAdOpen(openBanner, false);
+      openBanner.querySelector<HTMLButtonElement>('[data-ad-toggle]')?.focus();
+    });
+  }
+</script>

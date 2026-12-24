@@ -4,6 +4,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import Breadcrumbs from '../../components/Breadcrumbs.astro';
 import Icon from '../../components/Icon.astro';
 import VideoFacade from '../../components/VideoFacade.astro';
+import AdBanner from '../../components/AdBanner.astro';
 import ExerciseAnimation from '../../components/ExerciseAnimation';
 import { MEDIA } from '../../data/media-map';
 import {
@@ -247,6 +248,8 @@ const levelLabel = LEVEL_LABELS[data.level];
       </div>
     </div>
   </div>
+
+  <AdBanner variant="wide" id="exercise" />
 </BaseLayout>
 
 <script>

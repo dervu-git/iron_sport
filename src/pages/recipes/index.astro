@@ -2,6 +2,7 @@
 import { getCollection } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import RecipeCatalog from '../../components/RecipeCatalog';
+import AdBanner from '../../components/AdBanner.astro';
 
 const recipes = (await getCollection('recipes'))
   .sort((a, b) => a.data.title.localeCompare(b.data.title, 'ru'))
@@ -45,4 +46,6 @@ const recipes = (await getCollection('recipes'))
       )}
     </div>
   </div>
+
+  <AdBanner variant="wide" id="recipes-catalog" />
 </BaseLayout>

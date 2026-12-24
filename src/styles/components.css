@@ -2096,12 +2096,260 @@
   }
 }
 
+/* ---------- Реклама ---------- */
+
+.ad-slot {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+  padding: clamp(18px, 2.6vw, 30px) var(--gutter);
+}
+
+.article-main .ad-slot {
+  padding-inline: 0;
+}
+
+.ad-banner {
+  position: relative;
+  width: 468px;
+  max-width: 100%;
+  container-type: inline-size;
+  color: #1f1f23;
+  font-size: 16px;
+  line-height: 1.4;
+}
+
+@media (min-width: 520px) {
+  .ad-banner--wide {
+    width: 600px;
+  }
+}
+
+@media (min-width: 1120px) {
+  .ad-banner--wide {
+    width: 728px;
+  }
+}
+
+.ad-banner--cta {
+  width: 600px;
+}
+
+.ad-banner__link {
+  position: relative;
+  display: block;
+  line-height: 0;
+  color: inherit;
+  text-decoration: none;
+}
+
+.ad-banner__link:focus-visible {
+  outline: 2px solid var(--yellow);
+  outline-offset: 3px;
+}
+
+.ad-banner__img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 0;
+  transition: filter 0.15s;
+}
+
+.ad-banner__link:hover .ad-banner__img {
+  filter: brightness(1.05);
+}
+
+.ad-banner__more {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  top: clamp(3px, 1cqw, 6px);
+  right: clamp(3px, 1cqw, 6px);
+  z-index: 3;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  width: clamp(16px, 4cqw, 24px);
+  height: clamp(16px, 4cqw, 24px);
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: rgba(16, 16, 22, 0.72);
+  color: #fff;
+  cursor: pointer;
+  transition: background-color 0.15s;
+}
+
+.ad-banner__more::after {
+  content: '';
+  position: absolute;
+  inset: -4px;
+}
+
+.ad-banner__more:hover {
+  background: rgba(16, 16, 22, 0.94);
+}
+
+.ad-banner__more:focus-visible {
+  outline: 2px solid var(--yellow);
+  outline-offset: 2px;
+}
+
+.ad-banner__more svg {
+  display: block;
+  width: 70%;
+  height: 70%;
+}
+
+.ad-banner__cta-wrap {
+  position: absolute;
+  top: 50%;
+  right: 8%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.35em;
+  font-size: 15px;
+  font-size: clamp(9px, 2.5cqw, 15px);
+  line-height: 1;
+  text-align: center;
+  pointer-events: none;
+  transform: translateY(-50%);
+}
+
+.ad-banner__cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.62em 1.55em;
+  border-radius: 999px;
+  background: #005bff;
+  color: #fff;
+  font-family: var(--font-body);
+  font-size: 1em;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  box-shadow: 0 6px 18px rgba(0, 91, 255, 0.35);
+  transition: background-color 0.15s, box-shadow 0.15s;
+}
+
+.ad-banner__link:hover .ad-banner__cta {
+  background: #0a66ff;
+  box-shadow: 0 8px 22px rgba(0, 91, 255, 0.5);
+}
+
+.ad-banner__age {
+  color: rgba(255, 255, 255, 0.72);
+  font-family: var(--font-body);
+  font-size: 0.5em;
+  line-height: 1;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+
+.ad-banner__info {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  z-index: 20;
+  width: min(280px, calc(100vw - 24px));
+  padding: 14px 16px;
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  border-radius: 14px;
+  background: #fff;
+  color: #1f1f23;
+  font-family: var(--font-body);
+  font-size: 0.78rem;
+  line-height: 1.45;
+  text-align: left;
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.32);
+}
+
+.ad-banner__info[hidden] {
+  display: none;
+}
+
+.ad-banner__info-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 8px;
+}
+
+.ad-banner__info-title {
+  color: #1f1f23;
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+.ad-banner__close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  margin: -4px -6px -4px 0;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: #6b6f78;
+  cursor: pointer;
+  transition: background-color 0.15s, color 0.15s;
+}
+
+.ad-banner__close:hover {
+  background: #f1f2f4;
+  color: #1f1f23;
+}
+
+.ad-banner__close:focus-visible {
+  outline: 2px solid #005bff;
+  outline-offset: 2px;
+}
+
+.ad-banner__close svg {
+  display: block;
+  width: 14px;
+  height: 14px;
+}
+
+.ad-banner__info p {
+  margin: 0;
+}
+
+.ad-banner__info-advertiser {
+  color: #1f1f23;
+  font-weight: 600;
+}
+
+.ad-banner__info-inn {
+  color: #4a4d55;
+}
+
+.ad-banner__info-erid {
+  margin-top: 8px !important;
+  padding-top: 8px;
+  border-top: 1px solid #ebedf0;
+  color: #6b6f78;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  overflow-wrap: anywhere;
+}
+
 @media print {
   .toast,
   .builder__side,
   .tools-nav,
   .anim__controls,
-  .exercise-media {
+  .exercise-media,
+  .ad-slot {
     display: none !important;
   }
 }

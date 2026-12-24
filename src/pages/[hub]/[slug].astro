@@ -3,6 +3,7 @@ import { getCollection, render } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Breadcrumbs from '../../components/Breadcrumbs.astro';
 import Icon from '../../components/Icon.astro';
+import AdBanner from '../../components/AdBanner.astro';
 import { CATEGORY_META, HUBS, hubForCategory } from '../../data/taxonomy';
 import { articlePath, articleSlug, sortByDate } from '../../lib/content';
 import { formatDate } from '../../lib/format';
@@ -124,6 +125,8 @@ const disclaimer =
             </ol>
           </section>
         </div>
+
+        <AdBanner variant="wide" id="article" />
 
         {
           relatedExercises.length > 0 && (

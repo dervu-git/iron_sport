@@ -3,6 +3,7 @@ import { getCollection } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import ArticleCard from '../../components/ArticleCard.astro';
 import Icon from '../../components/Icon.astro';
+import AdBanner from '../../components/AdBanner.astro';
 import { HUBS, HUB_ORDER, CATEGORY_META, hubForCategory, type HubSlug, type ArticleCategory } from '../../data/taxonomy';
 import { sortByDate } from '../../lib/content';
 import { declension, formatDate } from '../../lib/format';
@@ -110,4 +111,6 @@ const lastUpdated = entries.reduce<Date | null>((latest, entry) => {
       </div>
     </div>
   </section>
+
+  <AdBanner variant="wide" id="hub" />
 </BaseLayout>

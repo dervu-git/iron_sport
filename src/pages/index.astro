@@ -4,6 +4,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import ArticleCard from '../components/ArticleCard.astro';
 import ExerciseCard from '../components/ExerciseCard.astro';
 import Icon from '../components/Icon.astro';
+import AdBanner from '../components/AdBanner.astro';
 import { HUBS, HUB_ORDER } from '../data/taxonomy';
 import { sortByDate } from '../lib/content';
 import { declension } from '../lib/format';
@@ -156,6 +157,8 @@ const tools = [
     </div>
   </section>
 
+  <AdBanner variant="wide" id="home-mid" />
+
   <section class="section section--tight">
     <div class="container">
       <div class="section-head">
@@ -231,6 +234,8 @@ const tools = [
       </div>
     </div>
   </section>
+
+  <AdBanner variant="cta" id="home-cta" />
 
   <section class="section section--tight">
     <div class="container">

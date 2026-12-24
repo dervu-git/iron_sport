@@ -4,6 +4,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import Breadcrumbs from '../../components/Breadcrumbs.astro';
 import Icon from '../../components/Icon.astro';
 import RecipeScaler from '../../components/RecipeScaler';
+import AdBanner from '../../components/AdBanner.astro';
 import { GOAL_LABELS, MEAL_LABELS } from '../../data/taxonomy';
 
 export async function getStaticPaths() {
@@ -93,4 +94,6 @@ const mismatch = Math.abs(perPortionEnergy - data.kcal) / data.kcal > 0.08;
       </div>
     </div>
   </div>
+
+  <AdBanner variant="wide" id="recipe" />
 </BaseLayout>

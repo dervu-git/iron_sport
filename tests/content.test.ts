@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { readFileSync, readdirSync, statSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { parse as parseYaml } from 'yaml';
+import { AD_CREATIVES, YANDEX_PLUS_AD } from '../src/data/ads';
 import { ANIMATIONS } from '../src/data/animations';
 import { MEDIA } from '../src/data/media-map';
 import { VIDEOS } from '../src/data/videos';
@@ -328,5 +329,65 @@ describe('Запуск сайта: домен, документы и депло�
     expect(workflow).toContain('secrets.FTP_SERVER_DIR');
     const passwordLine = workflow.split('\n').find((line) => line.trim().startsWith('FTP_PASSWORD:'));
     expect(passwordLine?.trim()).toBe('FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}');
+  });
+
+  it('служебная страница /verify/ удалена и не упоминается в конфиге sitemap', () => {
+    expect(existsSync(join(ROOT, 'src', 'pages', 'verify.astro'))).toBe(false);
+    const config = readFileSync(join(ROOT, 'astro.config.mjs'), 'utf8');
+    expect(config).toContain('sitemap()');
+    expect(config).not.toContain('/verify/');
+  });
+
+  it('реклама: ссылка, маркировка и erid согласованы, файлы креативов на месте', () => {
+    expect(YANDEX_PLUS_AD.erid).toBe('MvGzQC9JbZnS6fV7GWo5L1oL');
+    expect(YANDEX_PLUS_AD.advertiser).toBe('ООО «Яндекс»');
+    expect(YANDEX_PLUS_AD.inn).toBe('7736207543');
+    expect(YANDEX_PLUS_AD.href.startsWith('https://plus.yandex.ru/action/gift/45_perf?')).toBe(true);
+    expect(YANDEX_PLUS_AD.href).toContain(`erid=${YANDEX_PLUS_AD.erid}`);
+    expect(YANDEX_PLUS_AD.href).toContain('promocode=2X4XU9BAB6');
+    expect(YANDEX_PLUS_AD.href).toContain('clid=15706083');
+
+    for (const creative of Object.values(AD_CREATIVES)) {
+      expect(existsSync(join(ROOT, 'public', creative.src)), creative.src).toBe(true);
+    }
+
+    const banner = readFileSync(join(ROOT, 'src', 'components', 'AdBanner.astro'), 'utf8');
+    expect(banner).toContain('rel="sponsored noopener noreferrer"');
+    expect(banner).toContain('target="_blank"');
+    expect(banner).toContain('aria-label="Информация о рекламе"');
+    expect(banner).toContain('aria-expanded="false"');
+    expect(banner).toContain('Оформить');
+    expect(banner).toContain('18+ · Реклама');
+    expect(banner).toContain('data-ad-toggle');
+    expect(banner).toContain('data-ad-info');
+    expect(banner).toContain('data-ad-close');
+  });
+
+  it('баннеры подключены на контентных страницах и не подключены на служебных и рабочих', () => {
+    const withAds = [
+      'src/pages/index.astro',
+      'src/pages/[hub]/index.astro',
+      'src/pages/[hub]/[slug].astro',
+      'src/pages/exercises/index.astro',
+      'src/pages/exercises/[slug].astro',
+      'src/pages/recipes/index.astro',
+      'src/pages/recipes/[slug].astro',
+    ];
+    for (const file of withAds) {
+      expect(readFileSync(join(ROOT, file), 'utf8'), file).toContain('AdBanner');
+    }
+    const withoutAds = [
+      'src/pages/404.astro',
+      'src/pages/about.astro',
+      'src/pages/privacy.astro',
+      'src/pages/terms.astro',
+      'src/pages/diary.astro',
+      'src/pages/program-builder.astro',
+      'src/pages/progress.astro',
+      'src/pages/tools/index.astro',
+    ];
+    for (const file of withoutAds) {
+      expect(readFileSync(join(ROOT, file), 'utf8'), file).not.toContain('AdBanner');
+    }
   });
 });
