@@ -72,7 +72,8 @@ jobs:
             mkdir -p _astro;
             cd _astro;
             mirror -R --parallel=4 --verbose=1 ./dist/_astro/ ./;
-            cd -;
+            cd /;
+            cd \"$FTP_SERVER_DIR\";
             mirror -R --delete --parallel=4 --verbose=1 --exclude-glob _astro/ ./dist/ ./;
             put -O . ./dist/.htaccess;
           "
