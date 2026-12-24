@@ -5,7 +5,8 @@ import ArticleCard from '../../components/ArticleCard.astro';
 import Icon from '../../components/Icon.astro';
 import AdBanner from '../../components/AdBanner.astro';
 import { HUBS, HUB_ORDER, CATEGORY_META, hubForCategory, type HubSlug, type ArticleCategory } from '../../data/taxonomy';
-import { sortByDate } from '../../lib/content';
+import { articlePath, sortByDate } from '../../lib/content';
+import { itemListJsonLd } from '../../lib/seo';
 import { declension, formatDate } from '../../lib/format';
 
 export async function getStaticPaths() {
@@ -20,6 +21,8 @@ const { hub } = Astro.props;
 const meta = HUBS[hub];
 const all = await getCollection('articles');
 const entries = sortByDate(all.filter((entry) => hubForCategory(entry.data.category) === hub));
+const listItems = entries.map((entry) => ({ name: entry.data.title, url: articlePath(entry) }));
+const breadcrumbs = [{ label: meta.navTitle }];
 
 const groups = meta.categories.map((category: ArticleCategory) => ({
   category,
@@ -34,7 +37,13 @@ const lastUpdated = entries.reduce<Date | null>((latest, entry) => {
 }, null);
 ---
 
-<BaseLayout title={meta.title} description={meta.description}>
+<BaseLayout
+  title={meta.title}
+  description={meta.description}
+  pageType="CollectionPage"
+  breadcrumbs={breadcrumbs}
+  jsonLd={itemListJsonLd(listItems, `/${hub}/`)}
+>
   <div class={`hub-hero accent-${meta.accent}`}>
     <div class="container">
       <div class="hub-hero__grid">

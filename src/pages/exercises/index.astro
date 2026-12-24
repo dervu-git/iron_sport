@@ -3,6 +3,7 @@ import { getCollection } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import ExerciseCatalog from '../../components/ExerciseCatalog';
 import AdBanner from '../../components/AdBanner.astro';
+import { itemListJsonLd } from '../../lib/seo';
 
 const exercises = (await getCollection('exercises'))
   .sort((a, b) => a.data.name.localeCompare(b.data.name, 'ru'))
@@ -17,11 +18,17 @@ const exercises = (await getCollection('exercises'))
     pattern: entry.data.pattern,
     summary: entry.data.summary,
   }));
+
+const listItems = exercises.map((exercise) => ({ name: exercise.name, url: `/exercises/${exercise.slug}/` }));
+const breadcrumbs = [{ label: 'Упражнения' }];
 ---
 
 <BaseLayout
   title="Упражнения"
   description="Библиотека упражнений для зала и дома: техника по шагам, подсказки, типичные ошибки, безопасность и анимации движений."
+  pageType="CollectionPage"
+  breadcrumbs={breadcrumbs}
+  jsonLd={itemListJsonLd(listItems, '/exercises/')}
 >
   <div class="page-intro">
     <div class="container">

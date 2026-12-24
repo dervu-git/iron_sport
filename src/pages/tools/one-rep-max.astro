@@ -2,9 +2,20 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import ToolsNav from '../../components/ToolsNav.astro';
 import OneRepMax from '../../components/tools/OneRepMax';
+import { webApplicationJsonLd } from '../../lib/seo';
+
+const path = '/tools/one-rep-max/';
+const title = 'Калькулятор 1ПМ';
+const description = 'Рассчитайте одноповторный максимум по формуле Эпли и получите таблицу рабочих весов в процентах от 1ПМ.';
+const breadcrumbs = [{ label: 'Инструменты', href: '/tools/' }, { label: title }];
 ---
 
-<BaseLayout title="Калькулятор 1ПМ" description="Рассчитайте одноповторный максимум по формуле Эпли и получите таблицу рабочих весов в процентах от 1ПМ.">
+<BaseLayout
+  title={title}
+  description={description}
+  breadcrumbs={breadcrumbs}
+  jsonLd={webApplicationJsonLd({ path, name: title, description })}
+>
   <div class="page-intro">
     <div class="container">
       <p class="eyebrow eyebrow--red">Инструменты</p>

@@ -10,6 +10,20 @@ import Sidebar from '../components/Sidebar.astro';
 import Footer from '../components/Footer.astro';
 import SearchDialog from '../components/SearchDialog.astro';
 import { SITE } from '../data/taxonomy';
+import {
+  DEFAULT_OG_IMAGE,
+  DEFAULT_ROBOTS,
+  OG_IMAGE_HEIGHT,
+  OG_IMAGE_WIDTH,
+  articleJsonLd,
+  breadcrumbJsonLd,
+  serializeJsonLd,
+  webPageJsonLd,
+  websiteJsonLd,
+  organizationJsonLd,
+  type Crumb,
+  type JsonLd,
+} from '../lib/seo';
 
 interface Props {
   title?: string;
@@ -18,21 +32,63 @@ interface Props {
   type?: 'website' | 'article';
   noindex?: boolean;
   bodyClass?: string;
+  pageType?: 'WebPage' | 'CollectionPage' | 'AboutPage';
+  publishedAt?: Date;
+  updatedAt?: Date;
+  section?: string;
+  tags?: string[];
+  citations?: { title: string; url: string }[];
+  breadcrumbs?: Crumb[];
+  jsonLd?: JsonLd | JsonLd[];
+  isHome?: boolean;
 }
 
 const {
   title,
   description = SITE.description,
-  image = '/og-default.png',
+  image = DEFAULT_OG_IMAGE,
   type = 'website',
   noindex = false,
   bodyClass = '',
+  pageType = 'WebPage',
+  publishedAt,
+  updatedAt,
+  section,
+  tags,
+  citations,
+  breadcrumbs,
+  jsonLd,
+  isHome = false,
 } = Astro.props;
 
 const pageTitle = title ? `${title} — ${SITE.name}` : SITE.title;
 const canonical = new URL(Astro.url.pathname, Astro.site ?? SITE.url);
 const ogImage = new URL(image, Astro.site ?? SITE.url);
 const path = Astro.url.pathname;
+const robots = noindex ? 'noindex, nofollow' : DEFAULT_ROBOTS;
+
+const structuredData: JsonLd[] = [];
+if (!noindex) {
+  structuredData.push(webPageJsonLd({ path, title: pageTitle, description, type: pageType }));
+  if (isHome) structuredData.push(websiteJsonLd(), organizationJsonLd());
+  if (type === 'article' && publishedAt) {
+    structuredData.push(
+      articleJsonLd({
+        path,
+        title: title ?? pageTitle,
+        description,
+        image,
+        publishedAt,
+        updatedAt,
+        section,
+        tags,
+        citations,
+      }),
+    );
+  }
+  if (breadcrumbs?.length) structuredData.push(breadcrumbJsonLd(breadcrumbs, path));
+  if (jsonLd) structuredData.push(...(Array.isArray(jsonLd) ? jsonLd : [jsonLd]));
+}
 ---
 
 <!doctype html>
@@ -42,8 +98,8 @@ const path = Astro.url.pathname;
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{pageTitle}</title>
     <meta name="description" content={description} />
+    <meta name="robots" content={robots} />
     <link rel="canonical" href={canonical.href} />
-    {noindex && <meta name="robots" content="noindex, nofollow" />}
     <meta name="theme-color" content="#070708" />
     <meta name="color-scheme" content="dark" />
 
@@ -54,16 +110,34 @@ const path = Astro.url.pathname;
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical.href} />
     <meta property="og:image" content={ogImage.href} />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content={String(OG_IMAGE_WIDTH)} />
+    <meta property="og:image:height" content={String(OG_IMAGE_HEIGHT)} />
+    <meta property="og:image:alt" content={pageTitle} />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={pageTitle} />
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={ogImage.href} />
+    <meta name="twitter:image:alt" content={pageTitle} />
+    {
+      type === 'article' && publishedAt && (
+        <>
+          <meta property="article:published_time" content={publishedAt.toISOString()} />
+          <meta property="article:modified_time" content={(updatedAt ?? publishedAt).toISOString()} />
+          {section && <meta property="article:section" content={section} />}
+          {tags?.map((tag) => (
+            <meta property="article:tag" content={tag} />
+          ))}
+        </>
+      )
+    }
 
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="sitemap" href="/sitemap-index.xml" />
     <link rel="alternate" type="application/rss+xml" title="IRON.SPORT — статьи" href="/rss.xml" />
     <meta name="generator" content={Astro.generator} />
+    {structuredData.map((item) => <script type="application/ld+json" set:html={serializeJsonLd(item)} />)}
   </head>
   <body class={bodyClass}>
     <a class="skip-link" href="#main">К содержанию</a>

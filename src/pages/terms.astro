@@ -3,11 +3,13 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 
 const updated = '24 декабря 2026 года';
 const telegram = 'https://t.me/ironsport_help';
+const breadcrumbs = [{ label: 'Условия использования' }];
 ---
 
 <BaseLayout
   title="Условия использования"
   description="Условия использования IRON.SPORT: образовательный характер материалов, отказ от медицинских рекомендаций, материалы о гормонах и препаратах только для взрослых, ответственность пользователя и локальное хранение данных."
+  breadcrumbs={breadcrumbs}
 >
   <div class="page-intro">
     <div class="container">

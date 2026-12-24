@@ -23,6 +23,17 @@ const { Content, headings } = await render(entry);
 const date = entry.data.updatedAt ?? entry.data.publishedAt;
 
 const toc = (headings ?? []).filter((heading) => heading.depth === 2 || heading.depth === 3);
+const breadcrumbs =
+  hub.categories.length > 1
+    ? [
+        { label: hub.navTitle, href: `/${hub.slug}/` },
+        { label: meta.label },
+        { label: entry.data.title },
+      ]
+    : [
+        { label: hub.navTitle, href: `/${hub.slug}/` },
+        { label: entry.data.title },
+      ];
 
 const allExercises = await getCollection('exercises');
 const relatedExercises = entry.data.relatedExercises
@@ -42,10 +53,20 @@ const disclaimer =
     : 'Материал носит информационный характер. Программа тренировок и питание подбираются индивидуально с учётом состояния здоровья и опыта.';
 ---
 
-<BaseLayout title={entry.data.title} description={entry.data.description} type="article">
+<BaseLayout
+  title={entry.data.title}
+  description={entry.data.description}
+  type="article"
+  publishedAt={entry.data.publishedAt}
+  updatedAt={entry.data.updatedAt}
+  section={meta.label}
+  tags={entry.data.tags}
+  citations={entry.data.sources}
+  breadcrumbs={breadcrumbs}
+>
   <div class={`article-hero accent-${meta.accent}`}>
     <div class="container">
-      <Breadcrumbs items={[{ label: hub.navTitle, href: `/${hub.slug}/` }, { label: meta.label }]} />
+      <Breadcrumbs items={breadcrumbs} />
       <div class="article-hero__inner">
         <p class={`eyebrow eyebrow--${meta.accent}`} style="margin-top: 22px">{meta.label}</p>
         <h1>{entry.data.title}</h1>

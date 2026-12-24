@@ -8,7 +8,7 @@ const catalog = (await getCollection('exercises'))
   .map((entry) => ({ slug: entry.id, name: entry.data.name, muscleGroup: entry.data.muscleGroup, equipment: entry.data.equipment }));
 ---
 
-<BaseLayout title="Дневник тренировок" description="Записывайте подходы, вес, повторения и RPE. Дневник считает объём, хранит историю и личные рекорды локально в браузере.">
+<BaseLayout title="Дневник тренировок" description="Записывайте подходы, вес, повторения и RPE. Дневник считает объём, хранит историю и личные рекорды локально в браузере." noindex>
   <div class="page-intro">
     <div class="container">
       <p class="eyebrow eyebrow--red">Тренировки</p>

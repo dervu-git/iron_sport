@@ -28,6 +28,7 @@ npm run assets       # перегенерировать public/og-default.png и
 npm run check:videos # проверить все 40 роликов YouTube (oEmbed + embed)
 npm run check:links  # проверить внешние ссылки из источников
 npm run qa:dist      # проверить свежесть сборки и отсутствие внешних ресурсов в HTML
+npm run qa:seo       # проверить мета-теги, canonical, JSON-LD, sitemap и robots.txt
 npm run preview:anim -- barbell-squat   # офлайн-превью анимации в .preview/ (или -- --all)
 ```
 
@@ -57,13 +58,15 @@ src/
     animation.ts     кинематика манекена: прямая кинематика, ИК ног, интерполяция поз
     framing.ts       автокадрирование анимаций (viewBox по габаритам содержимого)
     content.ts       утилиты статей (URL, сортировка, содержание)
+    seo.ts           JSON-LD (Schema.org), canonical, Open Graph, хлебные крошки
     format.ts        даты и склонения
   pages/             маршруты
   styles/            global.css (дизайн-система), components.css, animations.css
 public/              favicon, og-default.png, robots.txt, иконки, ads/ (рекламные баннеры)
 docs/content-spec.md контракт для авторов контента
+docs/seo.md          SEO: что реализовано и как добавить сайт в поисковики
 tests/               Vitest: расчёты, импорт, контент, анимации
-scripts/             генерация ассетов, проверка видео/ссылок/сборки, превью анимаций
+scripts/             генерация ассетов, проверка видео/ссылок/сборки/SEO, превью анимаций
 .github/workflows/   CI/CD: сборка и FTP-деплой на sport.h1n.ru
 .opencode/agents/    определения субагентов (контент, исследователь, QA)
 ```
@@ -123,6 +126,19 @@ scripts/             генерация ассетов, проверка вид�
 - Сайт не использует аккаунты, почту, пароли, cookie, аналитику и внешние трекеры. Документы проекта: политика конфиденциальности — `/privacy/`, условия использования и медицинский дисклеймер — `/terms/`, о проекте — `/about/`. Видео YouTube подключается только по клику и описано в политике; в футере — краткий медицинский дисклеймер и ссылки на документы.
 - Реклама: статические баннеры Яндекс Плюса (`src/data/ads.ts`, `src/components/AdBanner.astro`, файлы в `public/ads/`). Без сторонних скриптов и трекинга; кнопка «…» на баннере показывает маркировку «Реклама», рекламодателя, ИНН и токен `erid`. Баннеры размещены только на контентных страницах (главная, статьи, хабы, каталоги и карточки упражнений/рецептов).
 
+## SEO и индексация
+
+Сайт полностью готов к индексации в Яндексе и Google:
+
+- уникальные `title`/`description`, `canonical`, Open Graph/Twitter и `robots` с `max-image-preview:large`;
+- JSON-LD Schema.org: `WebSite` + `Organization` на главной, `Article` + `BreadcrumbList` в статьях, `HowTo` у упражнений, `Recipe` у рецептов, `CollectionPage` + `ItemList` в хабах и каталогах, `WebApplication` у калькуляторов;
+- `sitemap-index.xml` без noindex-страниц и с `lastmod` у статей, `robots.txt` со ссылкой на sitemap, RSS на 50 статей;
+- `/diary/`, `/progress/` и `/404.html` закрыты `noindex, nofollow`;
+- CSS встраивается в HTML (`build.inlineStylesheets: 'always'`) — страница не остаётся без стилей при перебоях с загрузкой внешнего CSS; `_astro/` кэшируется на год через `.htaccess`;
+- `npm run qa:seo` проверяет мета-теги, canonical, JSON-LD, sitemap и robots.txt при каждом деплое.
+
+Что сделать вручную в Яндекс Вебмастере и Google Search Console (подтверждение домена, отправка sitemap, проверка доступа роботов через анти-DDoS HostiMan) — в [`docs/seo.md`](docs/seo.md).
+
 ## Научный контент и дисклеймер
 
 Материалы о гормонах и МФР носят образовательный характер и не являются медицинской консультацией, диагностикой или назначением лечения. В текстах нет дозировок и схем применения анаболиков, SARMs и гормональной терапии — только механизмы, риски, мифы и рекомендация обратиться к врачу. Утверждение о врачебной проверке материалов не используется: тексты готовятся автором проекта на основе указанных источников и не проходят медицинское рецензирование.
@@ -159,7 +175,7 @@ scripts/             генерация ассетов, проверка вид�
 
 Локальная сборка и проверка:
 
-1. `npm ci && npm run check && npm test && npm run build && npm run qa:dist`.
+1. `npm ci && npm run check && npm test && npm run build && npm run qa:dist && npm run qa:seo`.
 2. Содержимое `dist/` — готовая статика. Для SPA-маршрутизации ничего настраивать не нужно: у каждой страницы свой `index.html`, `trailingSlash: 'always'`.
 3. При смене домена обновите `site` в `astro.config.mjs`, `SITE.url` в `src/data/taxonomy.ts`, `public/robots.txt` и ссылку в `scripts/check-links.mjs`.
 

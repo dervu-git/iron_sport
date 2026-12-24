@@ -14,7 +14,9 @@ function escapeXml(value: string): string {
 
 export const GET: APIRoute = async ({ site }) => {
   const base = (site ?? new URL(SITE.url)).href.replace(/\/$/, '');
-  const articles = sortByDate(await getCollection('articles')).slice(0, 30);
+  const all = sortByDate(await getCollection('articles'));
+  const articles = all.slice(0, 50);
+  const lastBuildDate = (all[0] ? (all[0].data.updatedAt ?? all[0].data.publishedAt) : new Date()).toUTCString();
 
   const items = articles
     .map((entry) => {
@@ -37,6 +39,7 @@ export const GET: APIRoute = async ({ site }) => {
     <link>${escapeXml(base)}/</link>
     <description>${escapeXml(SITE.description)}</description>
     <language>ru</language>
+    <lastBuildDate>${lastBuildDate}</lastBuildDate>
     <atom:link href="${escapeXml(base)}/rss.xml" rel="self" type="application/rss+xml"/>
 ${items}
   </channel>

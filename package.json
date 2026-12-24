@@ -16,6 +16,7 @@
     "check:links": "node scripts/check-links.mjs",
     "check:videos": "node scripts/check-videos.mjs",
     "qa:dist": "node scripts/qa-dist.mjs",
+    "qa:seo": "node scripts/qa-seo.mjs",
     "preview:anim": "node scripts/render-animation.mjs"
   },
   "dependencies": {

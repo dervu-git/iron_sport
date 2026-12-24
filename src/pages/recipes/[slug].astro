@@ -5,6 +5,7 @@ import Breadcrumbs from '../../components/Breadcrumbs.astro';
 import Icon from '../../components/Icon.astro';
 import RecipeScaler from '../../components/RecipeScaler';
 import AdBanner from '../../components/AdBanner.astro';
+import { recipeJsonLd } from '../../lib/seo';
 import { GOAL_LABELS, MEAL_LABELS } from '../../data/taxonomy';
 
 export async function getStaticPaths() {
@@ -18,11 +19,36 @@ const all = await getCollection('recipes');
 const more = all.filter((item) => item.id !== entry.id && (item.data.goal === data.goal || item.data.meal === data.meal)).slice(0, 3);
 const perPortionEnergy = data.protein * 4 + data.carbs * 4 + data.fat * 9;
 const mismatch = Math.abs(perPortionEnergy - data.kcal) / data.kcal > 0.08;
+const path = `/recipes/${entry.id}/`;
+const breadcrumbs = [
+  { label: 'Рецепты', href: '/recipes/' },
+  { label: data.title },
+];
 ---
 
-<BaseLayout title={data.title} description={data.summary} type="article">
+<BaseLayout
+  title={data.title}
+  description={data.summary}
+  breadcrumbs={breadcrumbs}
+  jsonLd={recipeJsonLd({
+    path,
+    title: data.title,
+    summary: data.summary,
+    mealLabel: MEAL_LABELS[data.meal],
+    goalLabel: GOAL_LABELS[data.goal],
+    servings: data.servings,
+    timeMinutes: data.timeMinutes,
+    kcal: data.kcal,
+    protein: data.protein,
+    fat: data.fat,
+    carbs: data.carbs,
+    ingredients: data.ingredients,
+    steps: data.steps,
+    tags: data.tags,
+  })}
+>
   <div class="container">
-    <Breadcrumbs items={[{ label: 'Рецепты', href: '/recipes/' }, { label: MEAL_LABELS[data.meal] }]} />
+    <Breadcrumbs items={breadcrumbs} />
   </div>
 
   <header class="article-hero">

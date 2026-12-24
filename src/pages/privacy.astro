@@ -3,11 +3,13 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 
 const updated = '24 декабря 2026 года';
 const telegram = 'https://t.me/ironsport_help';
+const breadcrumbs = [{ label: 'Политика конфиденциальности' }];
 ---
 
 <BaseLayout
   title="Политика конфиденциальности"
   description="Как IRON.SPORT обращается с данными: сайт не собирает персональные данные и не использует cookie, дневник и программы хранятся локально в браузере, видео YouTube загружается только по клику."
+  breadcrumbs={breadcrumbs}
 >
   <div class="page-intro">
     <div class="container">

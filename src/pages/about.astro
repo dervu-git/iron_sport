@@ -12,11 +12,14 @@ const [articles, exercises, recipes] = await Promise.all([
 const totalSources = articles.reduce((sum, entry) => sum + entry.data.sources.length, 0);
 const sourcesLabel = `${totalSources} ${declension(totalSources, ['источник', 'источника', 'источников'])}`;
 const telegram = 'https://t.me/ironsport_help';
+const breadcrumbs = [{ label: 'О проекте' }];
 ---
 
 <BaseLayout
   title="О проекте"
   description="IRON.SPORT — образовательный сайт о бодибилдинге, биомеханике, гормонах и восстановлении: зачем он нужен, как готовятся материалы, чего на сайте нет и как связаться с редакцией."
+  pageType="AboutPage"
+  breadcrumbs={breadcrumbs}
 >
   <div class="page-intro">
     <div class="container">

@@ -3,6 +3,7 @@ import { getCollection } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import RecipeCatalog from '../../components/RecipeCatalog';
 import AdBanner from '../../components/AdBanner.astro';
+import { itemListJsonLd } from '../../lib/seo';
 
 const recipes = (await getCollection('recipes'))
   .sort((a, b) => a.data.title.localeCompare(b.data.title, 'ru'))
@@ -20,11 +21,17 @@ const recipes = (await getCollection('recipes'))
     carbs: entry.data.carbs,
     tags: entry.data.tags,
   }));
+
+const listItems = recipes.map((recipe) => ({ name: recipe.title, url: `/recipes/${recipe.slug}/` }));
+const breadcrumbs = [{ label: 'Рецепты' }];
 ---
 
 <BaseLayout
   title="Рецепты"
   description="Рецепты для набора массы, сушки и поддержания: состав, шаги приготовления и рассчитанные КБЖУ на порцию."
+  pageType="CollectionPage"
+  breadcrumbs={breadcrumbs}
+  jsonLd={itemListJsonLd(listItems, '/recipes/')}
 >
   <div class="page-intro">
     <div class="container">

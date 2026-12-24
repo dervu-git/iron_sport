@@ -2,6 +2,7 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import ToolsNav from '../../components/ToolsNav.astro';
 import Icon from '../../components/Icon.astro';
+import { itemListJsonLd } from '../../lib/seo';
 
 const tools = [
   {
@@ -37,9 +38,17 @@ const tools = [
     tag: 'Питание',
   },
 ];
+const listItems = tools.map((tool) => ({ name: tool.title, url: tool.href }));
+const breadcrumbs = [{ label: 'Инструменты' }];
 ---
 
-<BaseLayout title="Инструменты" description="Калькуляторы 1ПМ, блинов, КБЖУ и таймер отдыха для тренировок. Работают офлайн и без регистрации.">
+<BaseLayout
+  title="Инструменты"
+  description="Калькуляторы 1ПМ, блинов, КБЖУ и таймер отдыха для тренировок. Работают офлайн и без регистрации."
+  pageType="CollectionPage"
+  breadcrumbs={breadcrumbs}
+  jsonLd={itemListJsonLd(listItems, '/tools/')}
+>
   <div class="page-intro">
     <div class="container">
       <p class="eyebrow eyebrow--red">Инструменты</p>

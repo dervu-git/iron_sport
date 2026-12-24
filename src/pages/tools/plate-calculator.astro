@@ -2,9 +2,20 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import ToolsNav from '../../components/ToolsNav.astro';
 import PlateCalculator from '../../components/tools/PlateCalculator';
+import { webApplicationJsonLd } from '../../lib/seo';
+
+const path = '/tools/plate-calculator/';
+const title = 'Калькулятор блинов';
+const description = 'Подберите блины на штангу под нужный вес с учётом грифа и наличия пар в зале.';
+const breadcrumbs = [{ label: 'Инструменты', href: '/tools/' }, { label: title }];
 ---
 
-<BaseLayout title="Калькулятор блинов" description="Подберите блины на штангу под нужный вес с учётом грифа и наличия пар в зале.">
+<BaseLayout
+  title={title}
+  description={description}
+  breadcrumbs={breadcrumbs}
+  jsonLd={webApplicationJsonLd({ path, name: title, description })}
+>
   <div class="page-intro">
     <div class="container">
       <p class="eyebrow eyebrow--red">Инструменты</p>

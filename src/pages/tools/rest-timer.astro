@@ -2,9 +2,20 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import ToolsNav from '../../components/ToolsNav.astro';
 import RestTimer from '../../components/tools/RestTimer';
+import { webApplicationJsonLd } from '../../lib/seo';
+
+const path = '/tools/rest-timer/';
+const title = 'Таймер отдыха';
+const description = 'Таймер отдыха между подходами: пресеты, свой интервал, звуковой сигнал и вибрация. Работает офлайн.';
+const breadcrumbs = [{ label: 'Инструменты', href: '/tools/' }, { label: title }];
 ---
 
-<BaseLayout title="Таймер отдыха" description="Таймер отдыха между подходами: пресеты, свой интервал, звуковой сигнал и вибрация. Работает офлайн.">
+<BaseLayout
+  title={title}
+  description={description}
+  breadcrumbs={breadcrumbs}
+  jsonLd={webApplicationJsonLd({ path, name: title, description })}
+>
   <div class="page-intro">
     <div class="container">
       <p class="eyebrow eyebrow--red">Инструменты</p>

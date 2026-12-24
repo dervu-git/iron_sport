@@ -3,13 +3,24 @@ import { getCollection } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import ProgramBuilder from '../components/ProgramBuilder';
 import Icon from '../components/Icon.astro';
+import { webApplicationJsonLd } from '../lib/seo';
 
 const catalog = (await getCollection('exercises'))
   .sort((a, b) => a.data.name.localeCompare(b.data.name, 'ru'))
   .map((entry) => ({ slug: entry.id, name: entry.data.name, muscleGroup: entry.data.muscleGroup, places: entry.data.places }));
+
+const path = '/program-builder/';
+const title = 'Конструктор программ';
+const description = 'Соберите тренировочную программу из шаблонов фулбоди, верх/низ или push/pull/legs: подходы, повторения, отдых. Данные хранятся локально.';
+const breadcrumbs = [{ label: title }];
 ---
 
-<BaseLayout title="Конструктор программ" description="Соберите тренировочную программу из шаблонов фулбоди, верх/низ или push/pull/legs: подходы, повторения, отдых. Данные хранятся локально.">
+<BaseLayout
+  title={title}
+  description={description}
+  breadcrumbs={breadcrumbs}
+  jsonLd={webApplicationJsonLd({ path, name: title, description })}
+>
   <div class="page-intro">
     <div class="container">
       <p class="eyebrow eyebrow--red">Тренировки</p>

@@ -176,13 +176,13 @@ describe('Контент: статьи', () => {
       expect(article.data.category, article.slug).toBe(article.category);
       byCategory.set(article.category, (byCategory.get(article.category) ?? 0) + 1);
     }
-    expect(byCategory.get('hormones')).toBe(8);
+    expect(byCategory.get('hormones')).toBe(9);
     expect(byCategory.get('biomechanics')).toBe(8);
     expect(byCategory.get('mfr')).toBe(6);
-    expect(byCategory.get('training')).toBe(4);
+    expect(byCategory.get('training')).toBe(5);
     expect(byCategory.get('nutrition')).toBe(3);
     expect(byCategory.get('recovery')).toBe(1);
-    expect(articles.length).toBe(30);
+    expect(articles.length).toBe(32);
   });
 
   it('слаги статей уникальны и в нижнем регистре', () => {
@@ -236,11 +236,11 @@ describe('Контент: статьи', () => {
     expect(unique.size, 'слишком мало разных дат').toBe(17);
     expect(unique.has('2026-12-02'), 'нет статьи за 2 декабря').toBe(true);
     expect(unique.has('2026-12-18'), 'нет статьи за 18 декабря').toBe(true);
-    // На каждый день — одна или две статьи (30 статей на 17 дней).
+    // На каждый день — одна или две статьи (32 статьи на 17 дней).
     const counts = new Map<string, number>();
     for (const date of dates) counts.set(date, (counts.get(date) ?? 0) + 1);
     for (const [date, count] of counts) expect(count, `${date}: статей ${count}`).toBeLessThanOrEqual(2);
-    expect(dates.length).toBe(30);
+    expect(dates.length).toBe(32);
   });
 
   it('структура тела: без H1, без раздела «Источники», есть практический раздел и объём', () => {
@@ -337,7 +337,7 @@ describe('Запуск сайта: домен, документы и депло�
   it('служебная страница /verify/ удалена и не упоминается в конфиге sitemap', () => {
     expect(existsSync(join(ROOT, 'src', 'pages', 'verify.astro'))).toBe(false);
     const config = readFileSync(join(ROOT, 'astro.config.mjs'), 'utf8');
-    expect(config).toContain('sitemap()');
+    expect(config).toContain('sitemap({');
     expect(config).not.toContain('/verify/');
   });
 
@@ -392,5 +392,69 @@ describe('Запуск сайта: домен, документы и депло�
     for (const file of withoutAds) {
       expect(readFileSync(join(ROOT, file), 'utf8'), file).not.toContain('AdBanner');
     }
+  });
+});
+
+describe('SEO и поисковая индексация', () => {
+  it('в сборке встроены стили, а sitemap исключает noindex-страницы и ставит lastmod статьям', () => {
+    const config = readFileSync(join(ROOT, 'astro.config.mjs'), 'utf8');
+    expect(config).toContain("inlineStylesheets: 'always'");
+    expect(config).toContain('sitemap({');
+    expect(config).toContain('filter:');
+    expect(config).toContain('serialize:');
+    expect(config).toContain('lastmod');
+    expect(config).toContain("'/diary/'");
+    expect(config).toContain("'/progress/'");
+  });
+
+  it('базовый шаблон отдаёт robots, canonical, Open Graph, article-мета и JSON-LD', () => {
+    const layout = readFileSync(join(ROOT, 'src', 'layouts', 'BaseLayout.astro'), 'utf8');
+    expect(layout).toContain('DEFAULT_ROBOTS');
+    expect(layout).toContain('og:image:width');
+    expect(layout).toContain('og:image:height');
+    expect(layout).toContain('article:published_time');
+    expect(layout).toContain('article:modified_time');
+    expect(layout).toContain('application/ld+json');
+    expect(layout).toContain('serializeJsonLd');
+    expect(layout).toContain('isHome');
+    const seo = readFileSync(join(ROOT, 'src', 'lib', 'seo.ts'), 'utf8');
+    expect(seo).toContain('max-image-preview:large');
+    for (const fn of ['websiteJsonLd', 'organizationJsonLd', 'webPageJsonLd', 'breadcrumbJsonLd', 'articleJsonLd', 'itemListJsonLd', 'recipeJsonLd', 'exerciseHowToJsonLd', 'webApplicationJsonLd']) {
+      expect(seo, fn).toContain(`export function ${fn}`);
+    }
+  });
+
+  it('служебные страницы закрыты от индексации, контентные — открыты', () => {
+    for (const page of ['diary', 'progress', '404']) {
+      const text = readFileSync(join(ROOT, 'src', 'pages', `${page}.astro`), 'utf8');
+      expect(text, page).toMatch(/<BaseLayout[^>]*\bnoindex\b/);
+    }
+    const index = readFileSync(join(ROOT, 'src', 'pages', 'index.astro'), 'utf8');
+    expect(index).toContain('isHome');
+    const exercises = readFileSync(join(ROOT, 'src', 'pages', 'exercises', '[slug].astro'), 'utf8');
+    expect(exercises).toContain('exerciseHowToJsonLd');
+    const recipes = readFileSync(join(ROOT, 'src', 'pages', 'recipes', '[slug].astro'), 'utf8');
+    expect(recipes).toContain('recipeJsonLd');
+  });
+
+  it('SEO-проверка встроена в сборку и CI-деплой', () => {
+    expect(existsSync(join(ROOT, 'scripts', 'qa-seo.mjs'))).toBe(true);
+    const pkg = JSON.parse(readFileSync(join(ROOT, 'package.json'), 'utf8'));
+    expect(pkg.scripts['qa:seo']).toBe('node scripts/qa-seo.mjs');
+    const workflow = readFileSync(join(ROOT, '.github', 'workflows', 'deploy.yml'), 'utf8');
+    expect(workflow).toContain('npm run qa:seo');
+    const robots = readFileSync(join(ROOT, 'public', 'robots.txt'), 'utf8');
+    expect(robots).toContain('Sitemap: https://sport.h1n.ru/sitemap-index.xml');
+  });
+
+  it('новые статьи про пептиды и совмещение кардио с силовыми добавлены', () => {
+    expect(existsSync(join(ROOT, 'src', 'content', 'articles', 'hormones', 'peptides.md'))).toBe(true);
+    expect(existsSync(join(ROOT, 'src', 'content', 'articles', 'training', 'cardio-and-strength.md'))).toBe(true);
+    const peptides = readFileSync(join(ROOT, 'src', 'content', 'articles', 'hormones', 'peptides.md'), 'utf8');
+    expect(peptides).toContain('BPC-157');
+    expect(peptides).toContain('WADA');
+    const cardio = readFileSync(join(ROOT, 'src', 'content', 'articles', 'training', 'cardio-and-strength.md'), 'utf8');
+    expect(cardio).toContain('Wilson');
+    expect(cardio).toContain('Schumann');
   });
 });

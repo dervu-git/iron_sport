@@ -2,9 +2,20 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import ToolsNav from '../../components/ToolsNav.astro';
 import CalorieCalculator from '../../components/tools/CalorieCalculator';
+import { webApplicationJsonLd } from '../../lib/seo';
+
+const path = '/tools/calorie-calculator/';
+const title = 'Калькулятор КБЖУ';
+const description = 'Расчёт суточной калорийности по формуле Миффлина — Сан Жеора и диапазонов белков, жиров и углеводов для тренировок.';
+const breadcrumbs = [{ label: 'Инструменты', href: '/tools/' }, { label: title }];
 ---
 
-<BaseLayout title="Калькулятор КБЖУ" description="Расчёт суточной калорийности по формуле Миффлина — Сан Жеора и диапазонов белков, жиров и углеводов для тренировок.">
+<BaseLayout
+  title={title}
+  description={description}
+  breadcrumbs={breadcrumbs}
+  jsonLd={webApplicationJsonLd({ path, name: title, description })}
+>
   <div class="page-intro">
     <div class="container">
       <p class="eyebrow eyebrow--yellow">Питание</p>

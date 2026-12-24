@@ -7,6 +7,7 @@ import VideoFacade from '../../components/VideoFacade.astro';
 import AdBanner from '../../components/AdBanner.astro';
 import ExerciseAnimation from '../../components/ExerciseAnimation';
 import { MEDIA } from '../../data/media-map';
+import { exerciseHowToJsonLd } from '../../lib/seo';
 import {
   EQUIPMENT_LABELS,
   LEVEL_LABELS,
@@ -39,11 +40,28 @@ const allArticles = await getCollection('articles');
 const relatedArticles = allArticles.filter((article) => article.data.relatedExercises.includes(entry.id)).slice(0, 4);
 
 const levelLabel = LEVEL_LABELS[data.level];
+const breadcrumbs = [
+  { label: 'Упражнения', href: '/exercises/' },
+  { label: data.name },
+];
+const path = `/exercises/${entry.id}/`;
 ---
 
-<BaseLayout title={data.name} description={data.summary} type="article">
+<BaseLayout
+  title={data.name}
+  description={data.summary}
+  breadcrumbs={breadcrumbs}
+  jsonLd={exerciseHowToJsonLd({
+    path,
+    name: data.name,
+    summary: data.summary,
+    steps: data.steps,
+    equipmentLabel: EQUIPMENT_LABELS[data.equipment],
+    muscleGroupLabel: MUSCLE_GROUPS[data.muscleGroup],
+  })}
+>
   <div class="container">
-    <Breadcrumbs items={[{ label: 'Упражнения', href: '/exercises/' }, { label: MUSCLE_GROUPS[data.muscleGroup] }]} />
+    <Breadcrumbs items={breadcrumbs} />
   </div>
 
   <header class="exercise-hero">
