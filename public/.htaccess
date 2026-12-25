@@ -7,6 +7,8 @@ ErrorDocument 404 /404.html
   <IfModule mod_setenvif.c>
     SetEnvIf Request_URI "^/_astro/" hashed_asset
     Header set Cache-Control "public, max-age=31536000, immutable" env=hashed_asset
+    SetEnvIf Request_URI "^/ads/" ad_asset
+    Header set Cache-Control "public, max-age=0, must-revalidate" env=ad_asset
   </IfModule>
   <FilesMatch "\.(?:html|xml|json|txt)$">
     Header set Cache-Control "public, max-age=0, must-revalidate"

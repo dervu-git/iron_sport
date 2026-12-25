@@ -365,6 +365,12 @@ describe('Запуск сайта: домен, документы и депло�
     for (const creative of [...Object.values(AD_CREATIVES), ...Object.values(AD_MUSIC_CREATIVES)]) {
       expect(existsSync(join(ROOT, 'public', creative.src)), creative.src).toBe(true);
     }
+    // визуалы старой (Плюс) и новой (Музыка) кампаний не должны совпадать
+    for (const key of ['wide728', 'wide600', 'compact468'] as const) {
+      const plus = readFileSync(join(ROOT, 'public', AD_CREATIVES[key].src));
+      const music = readFileSync(join(ROOT, 'public', AD_MUSIC_CREATIVES[key].src));
+      expect(Buffer.compare(plus, music)).not.toBe(0);
+    }
 
     const banner = readFileSync(join(ROOT, 'src', 'components', 'AdBanner.astro'), 'utf8');
     expect(banner).toContain('rel="sponsored noopener noreferrer"');

@@ -55,22 +55,22 @@ export function shouldShowNewAd(pathname: string): boolean {
   return (hash >>> 0) % AD_NEW_PAGE_MOD === 0;
 }
 
-/** Креативы основной кампании «Яндекс Плюс». */
+/** Креативы основной кампании «Яндекс Плюс» (новые имена файлов — для сброса кэша). */
 export const AD_CREATIVES = {
   wide728: {
-    src: '/ads/yandex-plus-728x90.png',
+    src: '/ads/yandex-plus-v2-728x90.png',
     width: 728,
     height: 90,
     media: '(min-width: 1120px)',
   },
   wide600: {
-    src: '/ads/yandex-plus-600x90.png',
+    src: '/ads/yandex-plus-v2-600x90.png',
     width: 600,
     height: 90,
     media: '(min-width: 520px)',
   },
   compact468: {
-    src: '/ads/yandex-plus-468x60.png',
+    src: '/ads/yandex-plus-v2-468x60.png',
     width: 468,
     height: 60,
   },
