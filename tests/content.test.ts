@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { parse as parseYaml } from 'yaml';
-import { AD_CREATIVES, AD_PAGE_SHARE, YANDEX_PLUS_AD, shouldShowAd } from '../src/data/ads';
+import { AD_CREATIVES, AD_MUSIC_CREATIVES, AD_NEW_PAGE_SHARE, YANDEX_MUSIC_AD, YANDEX_PLUS_AD, shouldShowNewAd } from '../src/data/ads';
 import { ANIMATIONS } from '../src/data/animations';
 import { MEDIA } from '../src/data/media-map';
 import { VIDEOS } from '../src/data/videos';
@@ -342,19 +342,27 @@ describe('Запуск сайта: домен, документы и депло�
     expect(config).not.toContain('/verify/');
   });
 
-  it('реклама: ссылка, маркировка и erid согласованы, файлы креативов на месте', () => {
-    expect(YANDEX_PLUS_AD.erid).toBe('MvGzQC9JbZnS6fV7GWo5L1oL');
-    expect(YANDEX_PLUS_AD.advertiser).toBe('ООО «Яндекс»');
-    expect(YANDEX_PLUS_AD.inn).toBe('7736207543');
-    expect(YANDEX_PLUS_AD.href.startsWith('https://music.yandex.ru/promo/lt-pay-promo/?')).toBe(true);
-    expect(YANDEX_PLUS_AD.href).toContain('promoName=cpa_mu_45_perf');
-    expect(YANDEX_PLUS_AD.href).toContain('utm_content=goal-MU');
-    expect(YANDEX_PLUS_AD.href).toContain('utm_campaign=MSCAMP-1258');
-    expect(YANDEX_PLUS_AD.href).toContain(`erid=${YANDEX_PLUS_AD.erid}`);
-    expect(YANDEX_PLUS_AD.href).toContain('promocode=PL465ZX8VR');
-    expect(YANDEX_PLUS_AD.href).toContain('clid=15706083');
+  it('реклама: обе кампании, ссылки, маркировка и erid согласованы, файлы креативов на месте', () => {
+    for (const ad of [YANDEX_PLUS_AD, YANDEX_MUSIC_AD]) {
+      expect(ad.erid).toBe('MvGzQC9JbZnS6fV7GWo5L1oL');
+      expect(ad.advertiser).toBe('ООО «Яндекс»');
+      expect(ad.inn).toBe('7736207543');
+      expect(ad.href).toContain(`erid=${ad.erid}`);
+      expect(ad.href).toContain('clid=15706083');
+    }
 
-    for (const creative of Object.values(AD_CREATIVES)) {
+    expect(YANDEX_PLUS_AD.href.startsWith('https://plus.yandex.ru/action/gift/45_perf?')).toBe(true);
+    expect(YANDEX_PLUS_AD.href).toContain('utm_content=goal-PL');
+    expect(YANDEX_PLUS_AD.href).toContain('utm_campaign=MSCAMP-1259');
+    expect(YANDEX_PLUS_AD.href).toContain('promocode=2X4XU9BAB6');
+
+    expect(YANDEX_MUSIC_AD.href.startsWith('https://music.yandex.ru/promo/lt-pay-promo/?')).toBe(true);
+    expect(YANDEX_MUSIC_AD.href).toContain('promoName=cpa_mu_45_perf');
+    expect(YANDEX_MUSIC_AD.href).toContain('utm_content=goal-MU');
+    expect(YANDEX_MUSIC_AD.href).toContain('utm_campaign=MSCAMP-1258');
+    expect(YANDEX_MUSIC_AD.href).toContain('promocode=PL465ZX8VR');
+
+    for (const creative of [...Object.values(AD_CREATIVES), ...Object.values(AD_MUSIC_CREATIVES)]) {
       expect(existsSync(join(ROOT, 'public', creative.src)), creative.src).toBe(true);
     }
 
@@ -366,21 +374,25 @@ describe('Запуск сайта: домен, документы и депло�
     expect(banner).toContain('data-ad-toggle');
     expect(banner).toContain('data-ad-info');
     expect(banner).toContain('data-ad-close');
-    expect(banner).toContain('shouldShowAd(Astro.url.pathname)');
+    expect(banner).toContain('shouldShowNewAd(Astro.url.pathname)');
+    expect(banner).toContain('YANDEX_MUSIC_AD');
+    expect(banner).toContain('YANDEX_PLUS_AD');
+    expect(banner).toContain('AD_MUSIC_CREATIVES');
+    expect(banner).toContain('AD_CREATIVES');
     expect(banner).not.toContain('Оформить');
     expect(banner).not.toContain('ad-banner__cta');
     expect(existsSync(join(ROOT, 'public', 'ads', 'yandex-plus-600x90-cta.png'))).toBe(false);
   });
 
-  it('реклама показывается примерно на 1/8 (10–15%) страниц', () => {
-    expect(AD_PAGE_SHARE).toBeGreaterThanOrEqual(0.1);
-    expect(AD_PAGE_SHARE).toBeLessThanOrEqual(0.15);
-    expect(shouldShowAd('/')).toBe(true);
-    expect(shouldShowAd('/exercises/barbell-curl/')).toBe(true);
-    expect(shouldShowAd('/hormones/cortisol/')).toBe(true);
-    expect(shouldShowAd('/recipes/turkey-wrap/')).toBe(true);
-    expect(shouldShowAd('/exercises/bench-press/')).toBe(false);
-    expect(shouldShowAd('/diary/')).toBe(false);
+  it('новая кампания показывается на 12–15% страниц, остальные остаются на старой', () => {
+    expect(AD_NEW_PAGE_SHARE).toBeGreaterThanOrEqual(0.12);
+    expect(AD_NEW_PAGE_SHARE).toBeLessThanOrEqual(0.15);
+    expect(shouldShowNewAd('/')).toBe(true);
+    expect(shouldShowNewAd('/exercises/barbell-squat/')).toBe(true);
+    expect(shouldShowNewAd('/recipes/omelet-vegetables-cottage-cheese/')).toBe(true);
+    expect(shouldShowNewAd('/exercises/bench-press/')).toBe(false);
+    expect(shouldShowNewAd('/articles/protein/')).toBe(false);
+    expect(shouldShowNewAd('/diary/')).toBe(false);
   });
 
   it('баннеры подключены на контентных страницах и не подключены на служебных и рабочих', () => {

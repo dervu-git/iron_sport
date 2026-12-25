@@ -1,5 +1,11 @@
 ---
-import { AD_CREATIVES, YANDEX_PLUS_AD, shouldShowAd } from '../data/ads';
+import {
+  AD_CREATIVES,
+  AD_MUSIC_CREATIVES,
+  YANDEX_MUSIC_AD,
+  YANDEX_PLUS_AD,
+  shouldShowNewAd,
+} from '../data/ads';
 
 interface Props {
   id: string;
@@ -8,28 +14,29 @@ interface Props {
 
 const { id, class: className } = Astro.props;
 const infoId = `ad-${id}-info`;
-const showAd = shouldShowAd(Astro.url.pathname);
+const useNewCampaign = shouldShowNewAd(Astro.url.pathname);
+const campaign = useNewCampaign ? YANDEX_MUSIC_AD : YANDEX_PLUS_AD;
+const creatives = useNewCampaign ? AD_MUSIC_CREATIVES : AD_CREATIVES;
 ---
 
-{showAd && (
 <aside class:list={['ad-slot', className]} aria-label="Реклама" data-ad-slot={id}>
   <div class="ad-banner" data-ad>
     <a
       class="ad-banner__link"
-      href={YANDEX_PLUS_AD.href}
+      href={campaign.href}
       target="_blank"
       rel="sponsored noopener noreferrer"
-      aria-label={`${YANDEX_PLUS_AD.title}. Реклама`}
+      aria-label={`${campaign.title}. Реклама`}
     >
       <picture>
-        <source media={AD_CREATIVES.wide728.media} srcset={AD_CREATIVES.wide728.src} width={AD_CREATIVES.wide728.width} height={AD_CREATIVES.wide728.height} />
-        <source media={AD_CREATIVES.wide600.media} srcset={AD_CREATIVES.wide600.src} width={AD_CREATIVES.wide600.width} height={AD_CREATIVES.wide600.height} />
+        <source media={creatives.wide728.media} srcset={creatives.wide728.src} width={creatives.wide728.width} height={creatives.wide728.height} />
+        <source media={creatives.wide600.media} srcset={creatives.wide600.src} width={creatives.wide600.width} height={creatives.wide600.height} />
         <img
           class="ad-banner__img"
-          src={AD_CREATIVES.compact468.src}
+          src={creatives.compact468.src}
           alt=""
-          width={AD_CREATIVES.compact468.width}
-          height={AD_CREATIVES.compact468.height}
+          width={creatives.compact468.width}
+          height={creatives.compact468.height}
           loading="lazy"
           decoding="async"
         />
@@ -61,13 +68,12 @@ const showAd = shouldShowAd(Astro.url.pathname);
           </svg>
         </button>
       </div>
-      <p class="ad-banner__info-advertiser">{YANDEX_PLUS_AD.advertiser}</p>
-      <p class="ad-banner__info-inn">ИНН: {YANDEX_PLUS_AD.inn}</p>
-      <p class="ad-banner__info-erid">erid: {YANDEX_PLUS_AD.erid}</p>
+      <p class="ad-banner__info-advertiser">{campaign.advertiser}</p>
+      <p class="ad-banner__info-inn">ИНН: {campaign.inn}</p>
+      <p class="ad-banner__info-erid">erid: {campaign.erid}</p>
     </div>
   </div>
 </aside>
-)}
 
 <script>
   const setAdOpen = (banner: HTMLElement, open: boolean) => {
