@@ -1,5 +1,5 @@
 ---
-import { AD_CREATIVES, YANDEX_PLUS_AD } from '../data/ads';
+import { AD_CREATIVES, YANDEX_PLUS_AD, shouldShowAd } from '../data/ads';
 
 interface Props {
   id: string;
@@ -8,8 +8,10 @@ interface Props {
 
 const { id, class: className } = Astro.props;
 const infoId = `ad-${id}-info`;
+const showAd = shouldShowAd(Astro.url.pathname);
 ---
 
+{showAd && (
 <aside class:list={['ad-slot', className]} aria-label="Реклама" data-ad-slot={id}>
   <div class="ad-banner" data-ad>
     <a
@@ -65,6 +67,7 @@ const infoId = `ad-${id}-info`;
     </div>
   </div>
 </aside>
+)}
 
 <script>
   const setAdOpen = (banner: HTMLElement, open: boolean) => {

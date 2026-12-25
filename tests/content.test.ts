@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { parse as parseYaml } from 'yaml';
-import { AD_CREATIVES, YANDEX_PLUS_AD } from '../src/data/ads';
+import { AD_CREATIVES, AD_PAGE_SHARE, YANDEX_PLUS_AD, shouldShowAd } from '../src/data/ads';
 import { ANIMATIONS } from '../src/data/animations';
 import { MEDIA } from '../src/data/media-map';
 import { VIDEOS } from '../src/data/videos';
@@ -346,9 +346,12 @@ describe('Запуск сайта: домен, документы и депло�
     expect(YANDEX_PLUS_AD.erid).toBe('MvGzQC9JbZnS6fV7GWo5L1oL');
     expect(YANDEX_PLUS_AD.advertiser).toBe('ООО «Яндекс»');
     expect(YANDEX_PLUS_AD.inn).toBe('7736207543');
-    expect(YANDEX_PLUS_AD.href.startsWith('https://plus.yandex.ru/action/gift/45_perf?')).toBe(true);
+    expect(YANDEX_PLUS_AD.href.startsWith('https://music.yandex.ru/promo/lt-pay-promo/?')).toBe(true);
+    expect(YANDEX_PLUS_AD.href).toContain('promoName=cpa_mu_45_perf');
+    expect(YANDEX_PLUS_AD.href).toContain('utm_content=goal-MU');
+    expect(YANDEX_PLUS_AD.href).toContain('utm_campaign=MSCAMP-1258');
     expect(YANDEX_PLUS_AD.href).toContain(`erid=${YANDEX_PLUS_AD.erid}`);
-    expect(YANDEX_PLUS_AD.href).toContain('promocode=2X4XU9BAB6');
+    expect(YANDEX_PLUS_AD.href).toContain('promocode=PL465ZX8VR');
     expect(YANDEX_PLUS_AD.href).toContain('clid=15706083');
 
     for (const creative of Object.values(AD_CREATIVES)) {
@@ -363,9 +366,21 @@ describe('Запуск сайта: домен, документы и депло�
     expect(banner).toContain('data-ad-toggle');
     expect(banner).toContain('data-ad-info');
     expect(banner).toContain('data-ad-close');
+    expect(banner).toContain('shouldShowAd(Astro.url.pathname)');
     expect(banner).not.toContain('Оформить');
     expect(banner).not.toContain('ad-banner__cta');
     expect(existsSync(join(ROOT, 'public', 'ads', 'yandex-plus-600x90-cta.png'))).toBe(false);
+  });
+
+  it('реклама показывается примерно на 1/8 (10–15%) страниц', () => {
+    expect(AD_PAGE_SHARE).toBeGreaterThanOrEqual(0.1);
+    expect(AD_PAGE_SHARE).toBeLessThanOrEqual(0.15);
+    expect(shouldShowAd('/')).toBe(true);
+    expect(shouldShowAd('/exercises/barbell-curl/')).toBe(true);
+    expect(shouldShowAd('/hormones/cortisol/')).toBe(true);
+    expect(shouldShowAd('/recipes/turkey-wrap/')).toBe(true);
+    expect(shouldShowAd('/exercises/bench-press/')).toBe(false);
+    expect(shouldShowAd('/diary/')).toBe(false);
   });
 
   it('баннеры подключены на контентных страницах и не подключены на служебных и рабочих', () => {
